@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="John's Strenght" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>John's Strenght</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-secondary: #e5e5ea;
+      --text: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --accent: #007aff;
+      --danger: #ff3b30;
+      --success: #34c759;
+      --border: rgba(60, 60, 67, 0.14);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --card-secondary: #2c2c2e;
+        --text: #ffffff;
+        --text-secondary: #98989f;
+        --accent: #0a84ff;
+        --danger: #ff453a;
+        --success: #30d158;
+        --border: rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(32px + var(--safe-bottom));
+      overscroll-behavior-y: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      header {
+        background: rgba(28, 28, 30, 0.85);
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--card-secondary);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(255, 59, 48, 0.14);
+      color: var(--danger);
+    }
+
+    .btn-icon {
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 22px 4px 10px;
+    }
+
+    .grid-profiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .profile-name {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .item-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .item-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .badge-video {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .video-box {
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 380px;
+      display: block;
+      background: #000;
+    }
+
+    .video-empty {
+      color: #a1a1aa;
+      text-align: center;
+      padding: 36px 20px;
+      font-size: 15px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-row > * {
+      flex: 1 1 180px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid var(--border);
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 12px;
+      margin: 10px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+
+    .color-dot.selected {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-secondary);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // Genera l'icona dell'app per la schermata Home di iPadOS
+    (function generateAppIcon() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#007aff");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = "#ffffff";
+      // Manubrio centrale
+      ctx.fillRect(156, 240, 200, 32);
+      // Dischi sinistra
+      ctx.beginPath();
+      ctx.roundRect(118, 175, 38, 162, 12);
+      ctx.roundRect(80, 202, 30, 108, 10);
+      // Dischi destra
+      ctx.roundRect(356, 175, 38, 162, 12);
+      ctx.roundRect(402, 202, 30, 108, 10);
+      ctx.fill();
+
+      const link = document.getElementById("apple-touch-icon");
+      if (link) link.href = canvas.toDataURL("image/png");
+    })();
+
+    // Database locale IndexedDB (supporta schede + video grandi sull'iPad)
+    const DB_NAME = "JohnsStrenghtDB";
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains("state")) {
+            database.createObjectStore("state");
+          }
+          if (!database.objectStoreNames.contains("videos")) {
+            database.createObjectStore("videos");
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, key, value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const req = tx.objectStore(storeName).put(value, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const req = tx.objectStore(storeName).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    const COLORS = ["#007aff", "#34c759", "#ff2d55", "#ff9500", "#af52de", "#5ac8fa"];
+
+    const DEFAULT_DATA = [
+      {
+        id: "p-john",
+        name: "John",
+        color: "#007aff",
+        workouts: [
+          {
+            id: "w-1",
+            title: "Scheda A - Forza & Corpo Libero",
+            day: "Lunedì e Giovedì",
+            exercises: [
+              {
+                id: "e-1",
+                name: "Piegamenti sulle braccia",
+                sets: "4",
+                reps: "12",
+                rest: "60 sec",
+                notes: "Schiena dritta, addome contratto e gomiti a 45 gradi.",
+                videoId: null
+              },
+              {
+                id: "e-2",
+                name: "Squat a corpo libero",
+                sets: "4",
+                reps: "15",
+                rest: "60 sec",
+                notes: "Scendi controllato mantenendo i talloni ben appoggiati a terra.",
+                videoId: null
+              }
+            ]
+          }
+        ]
+      },
+      { id: "p-mamma", name: "Mamma", color: "#ff2d55", workouts: [] },
+      { id: "p-papa", name: "Papà", color: "#34c759", workouts: [] }
+    ];
+
+    let state = {
+      profiles: [],
+      view: "profiles", // profiles | workouts | workoutDetail | exerciseDetail
+      profileId: null,
+      workoutId: null,
+      exerciseId: null,
+      modal: null, // null | newProfile | newWorkout
+      selectedColor: COLORS[0],
+      currentVideoUrl: null,
+      timerSeconds: 60,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    async function saveProfiles() {
+      await dbPut("state", "profiles", state.profiles);
+    }
+
+    function cleanupVideoUrl() {
+      if (state.currentVideoUrl) {
+        URL.revokeObjectURL(state.currentVideoUrl);
+        state.currentVideoUrl = null;
+      }
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    function parseRestSeconds(restText) {
+      const match = String(restText || "").match(/\d+/);
+      if (!match) return 60;
+      const val = parseInt(match[0], 10);
+      if (String(restText).toLowerCase().includes("min") && val <= 10) return val * 60;
+      return val > 0 ? val : 60;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCurrentProfile() {
+      return state.profiles.find((p) => p.id === state.profileId);
+    }
+
+    function getCurrentWorkout() {
+      const p = getCurrentProfile();
+      return p ? p.workouts.find((w) => w.id === state.workoutId) : null;
+    }
+
+    function getCurrentExercise() {
+      const w = getCurrentWorkout();
+      return w ? w.exercises.find((e) => e.id === state.exerciseId) : null;
+    }
+
+    async function loadExerciseVideo() {
+      cleanupVideoUrl();
+      const ex = getCurrentExercise();
+      if (ex && ex.videoId) {
+        const blob = await dbGet("videos", ex.videoId);
+        if (blob) {
+          state.currentVideoUrl = URL.createObjectURL(blob);
+        }
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+
+      if (state.view === "profiles") {
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <h1>🏋️ John's Strenght</h1>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('newProfile')">+ Familiare</button>
+          </header>
+          <div class="container">
+            <div class="section-title">Chi si allena oggi?</div>
+            <div class="grid-profiles">
+              ${state.profiles.map((p) => `
+                <div class="profile-card" onclick="openProfile('${p.id}')">
+                  <div class="avatar" style="background:${p.color}">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+                  <div class="profile-name">${escapeHtml(p.name)}</div>
+                  <div class="profile-sub">${p.workouts.length} ${p.workouts.length === 1 ? "scheda" : "schede"}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          ${renderModal()}
+        `;
+        return;
+      }
+
+      if (state.view === "workouts") {
+        const profile = getCurrentProfile();
+        if (!profile) { state.view = "profiles"; return render(); }
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="goHome()">← Famiglia</button>
+              <h1>Schede di ${escapeHtml(profile.name)}</h1>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('newWorkout')">+ Nuova Scheda</button>
+          </header>
+          <div class="container">
+            ${profile.workouts.length === 0 ? `
+              <div class="card empty-state">
+                <p style="font-size:18px;font-weight:700;margin-bottom:6px;">Nessuna scheda presente</p>
+                <p>Tocca <strong>+ Nuova Scheda</strong> in alto a destra per crearne una per ${escapeHtml(profile.name)}.</p>
+              </div>
+            ` : profile.workouts.map((w) => `
+              <div class="card list-item" onclick="openWorkout('${w.id}')">
+                <div>
+                  <div class="item-title">${escapeHtml(w.title)}</div>
+                  <div class="item-sub">${w.day ? "📅 " + escapeHtml(w.day) + " • " : ""}${w.exercises.length} esercizi</div>
+                </div>
+                <span style="color:var(--text-secondary);font-size:20px;">›</span>
+              </div>
+            `).join("")}
+
+            <div style="margin-top:32px;text-align:center;">
+              <button class="btn btn-danger" onclick="deleteProfile('${profile.id}')">Elimina profilo di ${escapeHtml(profile.name)}</button>
+            </div>
+          </div>
+          ${renderModal()}
+        `;
+        return;
+      }
+
+      if (state.view === "workoutDetail") {
+        const profile = getCurrentProfile();
+        const workout = getCurrentWorkout();
+        if (!profile || !workout) { state.view = "workouts"; return render(); }
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="backToWorkouts()">← ${escapeHtml(profile.name)}</button>
+              <h1>${escapeHtml(workout.title)}</h1>
+            </div>
+            <button class="btn btn-primary" onclick="addExercise()">+ Esercizio</button>
+          </header>
+          <div class="container">
+            <div class="section-title">Dettagli Scheda (aggiornabili)</div>
+            <div class="card">
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Nome scheda</label>
+                  <input type="text" value="${escapeHtml(workout.title)}" oninput="updateWorkoutField('title', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Giorno / Frequenza</label>
+                  <input type="text" value="${escapeHtml(workout.day)}" placeholder="Es. Lunedì e Mercoledì" oninput="updateWorkoutField('day', this.value)" />
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Esercizi (${workout.exercises.length})</div>
+            ${workout.exercises.length === 0 ? `
+              <div class="card empty-state">
+                <p>Nessun esercizio inserito. Tocca <strong>+ Esercizio</strong> in alto a destra.</p>
+              </div>
+            ` : workout.exercises.map((ex, idx) => `
+              <div class="card list-item" onclick="openExercise('${ex.id}')">
+                <div style="min-width:0;">
+                  <div class="item-title">${idx + 1}. ${escapeHtml(ex.name)}</div>
+                  <div class="item-sub">${escapeHtml(ex.sets)} serie × ${escapeHtml(ex.reps)} rip • Rec: ${escapeHtml(ex.rest)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${ex.videoId ? `<span class="badge-video">🎥 Video</span>` : ""}
+                  <span style="color:var(--text-secondary);font-size:20px;">›</span>
+                </div>
+              </div>
+            `).join("")}
+
+            <div style="margin-top:28px;text-align:center;">
+              <button class="btn btn-danger" onclick="deleteWorkout('${workout.id}')">Elimina questa scheda</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === "exerciseDetail") {
+        const workout = getCurrentWorkout();
+        const ex = getCurrentExercise();
+        if (!workout || !ex) { state.view = "workoutDetail"; return render(); }
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="backToWorkoutDetail()">← Scheda</button>
+              <h1>${escapeHtml(ex.name)}</h1>
+            </div>
+          </header>
+          <div class="container">
+            <div class="section-title">Mini-Video Dimostrativo</div>
+            <div class="card">
+              <div class="video-box">
+                ${state.currentVideoUrl
+                  ? `<video src="${state.currentVideoUrl}" controls playsinline webkit-playsinline preload="metadata"></video>`
+                  : `<div class="video-empty">🎥 Nessun video registrato.<br/>Registra un breve video o sceglilo dalla libreria Foto.</div>`
+                }
+              </div>
+
+              <input id="camera-input" class="hidden-input" type="file" accept="video/*" capture="environment" onchange="handleVideoFile(event)" />
+              <input id="library-input" class="hidden-input" type="file" accept="video/*" onchange="handleVideoFile(event)" />
+
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="document.getElementById('camera-input').click()">📹 Registra Video</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('library-input').click()">🖼️ Scegli da Foto</button>
+                ${ex.videoId ? `<button class="btn btn-danger" onclick="removeExerciseVideo()">🗑️ Rimuovi Video</button>` : ""}
+              </div>
+            </div>
+
+            <div class="section-title">Timer Recupero</div>
+            <div class="card">
+              <div class="timer-box">
+                <div class="timer-display" id="timer-display">${formatSeconds(state.timerSeconds)}</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-primary" onclick="toggleTimer()">${state.timerRunning ? "Pausa" : "Avvia"}</button>
+                  <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Parametri Esercizio</div>
+            <div class="card">
+              <div style="margin-bottom:12px;">
+                <label class="field-label">Nome esercizio</label>
+                <input type="text" value="${escapeHtml(ex.name)}" oninput="updateExerciseField('name', this.value)" />
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Serie</label>
+                  <input type="text" value="${escapeHtml(ex.sets)}" oninput="updateExerciseField('sets', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Ripetizioni / Tempo</label>
+                  <input type="text" value="${escapeHtml(ex.reps)}" oninput="updateExerciseField('reps', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Recupero</label>
+                  <input type="text" value="${escapeHtml(ex.rest)}" oninput="updateExerciseField('rest', this.value)" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Note e consigli di esecuzione</label>
+                <textarea placeholder="Scrivi qui postura, respirazione o peso usato..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:24px;text-align:center;">
+              <button class="btn btn-danger" onclick="deleteExercise('${ex.id}')">Elimina questo esercizio</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderModal() {
+      if (!state.modal) return "";
+
+      if (state.modal === "newProfile") {
+        return `
+          <div class="modal-backdrop" onclick="closeModal(event)">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2 style="margin-top:0;">Nuovo Familiare</h2>
+              <label class="field-label">Nome</label>
+              <input id="modal-profile-name" type="text" placeholder="Es. Luca, Giulia, Nonno..." autofocus />
+              <label class="field-label" style="margin-top:14px;">Colore profilo</label>
+              <div class="color-dots">
+                ${COLORS.map((c) => `
+                  <div class="color-dot ${state.selectedColor === c ? "selected" : ""}" style="background:${c}" onclick="selectColor('${c}')"></div>
+                `).join("")}
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="createProfile()">Salva</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === "newWorkout") {
+        return `
+          <div class="modal-backdrop" onclick="closeModal(event)">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2 style="margin-top:0;">Nuova Scheda</h2>
+              <div style="margin-bottom:12px;">
+                <label class="field-label">Titolo scheda</label>
+                <input id="modal-workout-title" type="text" placeholder="Es. Scheda Gambe e Addome" autofocus />
+              </div>
+              <div style="margin-bottom:18px;">
+                <label class="field-label">Giorno / Frequenza</label>
+                <input id="modal-workout-day" type="text" placeholder="Es. Martedì e Venerdì" />
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="createWorkout()">Crea</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // Azioni Navigazione e Dati
+    function openModal(type) {
+      state.modal = type;
+      state.selectedColor = COLORS[0];
+      render();
+    }
+
+    function closeModal() {
+      state.modal = null;
+      render();
+    }
+
+    function selectColor(c) {
+      state.selectedColor = c;
+      render();
+    }
+
+    async function createProfile() {
+      const input = document.getElementById("modal-profile-name");
+      const name = (input ? input.value : "").trim();
+      if (!name) return;
+      state.profiles.push({
+        id: "p-" + uid(),
+        name,
+        color: state.selectedColor,
+        workouts: []
+      });
+      await saveProfiles();
+      state.modal = null;
+      render();
+    }
+
+    async function deleteProfile(id) {
+      if (!confirm("Vuoi eliminare questo profilo e tutte le sue schede?")) return;
+      const profile = state.profiles.find((p) => p.id === id);
+      if (profile) {
+        for (const w of profile.workouts) {
+          for (const ex of w.exercises) {
+            if (ex.videoId) await dbDelete("videos", ex.videoId);
+          }
+        }
+      }
+      state.profiles = state.profiles.filter((p) => p.id !== id);
+      await saveProfiles();
+      state.view = "profiles";
+      render();
+    }
+
+    function openProfile(id) {
+      state.profileId = id;
+      state.view = "workouts";
+      render();
+    }
+
+    function goHome() {
+      stopTimer();
+      cleanupVideoUrl();
+      state.profileId = null;
+      state.view = "profiles";
+      render();
+    }
+
+    async function createWorkout() {
+      const title = (document.getElementById("modal-workout-title")?.value || "").trim();
+      const day = (document.getElementById("modal-workout-day")?.value || "").trim();
+      if (!title) return;
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      profile.workouts.push({
+        id: "w-" + uid(),
+        title,
+        day,
+        exercises: []
+      });
+      await saveProfiles();
+      state.modal = null;
+      render();
+    }
+
+    async function deleteWorkout(id) {
+      if (!confirm("Eliminare questa scheda?")) return;
+      const profile = getCurrentProfile();
+      if (!profile) return;
+      const w = profile.workouts.find((item) => item.id === id);
+      if (w) {
+        for (const ex of w.exercises) {
+          if (ex.videoId) await dbDelete("videos", ex.videoId);
+        }
+      }
+      profile.workouts = profile.workouts.filter((item) => item.id !== id);
+      await saveProfiles();
+      state.view = "workouts";
+      render();
+    }
+
+    function openWorkout(id) {
+      state.workoutId = id;
+      state.view = "workoutDetail";
+      render();
+    }
+
+    function backToWorkouts() {
+      stopTimer();
+      cleanupVideoUrl();
+      state.workoutId = null;
+      state.view = "workouts";
+      render();
+    }
+
+    async function updateWorkoutField(field, value) {
+      const workout = getCurrentWorkout();
+      if (!workout) return;
+      workout[field] = value;
+      await saveProfiles();
+    }
+
+    async function addExercise() {
+      const workout = getCurrentWorkout();
+      if (!workout) return;
+      const newEx = {
+        id: "e-" + uid(),
+        name: "Nuovo Esercizio",
+        sets: "3",
+        reps: "12",
+        rest: "60 sec",
+        notes: "",
+        videoId: null
+      };
+      workout.exercises.push(newEx);
+      await saveProfiles();
+      openExercise(newEx.id);
+    }
+
+    async function openExercise(id) {
+      stopTimer();
+      state.exerciseId = id;
+      const ex = getCurrentExercise();
+      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
+      await loadExerciseVideo();
+      state.view = "exerciseDetail";
+      render();
+    }
+
+    function backToWorkoutDetail() {
+      stopTimer();
+      cleanupVideoUrl();
+      state.exerciseId = null;
+      state.view = "workoutDetail";
+      render();
+    }
+
+    async function updateExerciseField(field, value) {
+      const ex = getCurrentExercise();
+      if (!ex) return;
+      ex[field] = value;
+      if (field === "rest" && !state.timerRunning) {
+        state.timerSeconds = parseRestSeconds(value);
+        const disp = document.getElementById("timer-display");
+        if (disp) disp.textContent = formatSeconds(state.timerSeconds);
+      }
+      await saveProfiles();
+    }
+
+    async function handleVideoFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const ex = getCurrentExercise();
+      if (!ex) return;
+
+      if (ex.videoId) {
+        await dbDelete("videos", ex.videoId);
+      }
+      const newVideoId = "v-" + uid();
+      await dbPut("videos", newVideoId, file);
+      ex.videoId = newVideoId;
+      await saveProfiles();
+      await loadExerciseVideo();
+      render();
+    }
+
+    async function removeExerciseVideo() {
+      const ex = getCurrentExercise();
+      if (!ex || !ex.videoId) return;
+      await dbDelete("videos", ex.videoId);
+      ex.videoId = null;
+      cleanupVideoUrl();
+      await saveProfiles();
+      render();
+    }
+
+    async function deleteExercise(id) {
+      if (!confirm("Eliminare questo esercizio?")) return;
+      const workout = getCurrentWorkout();
+      if (!workout) return;
+      const ex = workout.exercises.find((item) => item.id === id);
+      if (ex && ex.videoId) {
+        await dbDelete("videos", ex.videoId);
+      }
+      workout.exercises = workout.exercises.filter((item) => item.id !== id);
+      await saveProfiles();
+      backToWorkoutDetail();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        render();
+        return;
+      }
+      state.timerRunning = true;
+      render();
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds -= 1;
+          const disp = document.getElementById("timer-display");
+          if (disp) disp.textContent = formatSeconds(state.timerSeconds);
+        } else {
+          stopTimer();
+          playBeep();
+          render();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      const ex = getCurrentExercise();
+      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
+      render();
+    }
+
+    // Avvio iniziale
+    (async function init() {
+      await openDB();
+      const saved = await dbGet("state", "profiles");
+      if (saved && Array.isArray(saved) && saved.length > 0) {
+        state.profiles = saved;
+      } else {
+        state.profiles = DEFAULT_DATA;
+        await saveProfiles();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
