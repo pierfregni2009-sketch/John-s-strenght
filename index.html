@@ -231,7 +231,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="number"], textarea, select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -247,7 +247,7 @@
       -webkit-appearance: none;
     }
 
-    input[type="text"]:focus, textarea:focus, select:focus {
+    input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
       border-color: var(--accent);
     }
 
@@ -258,9 +258,35 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 12px;
+    }
+
+    .weight-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding-right: 14px;
+    }
+
+    .weight-input-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .weight-input-box input {
+      border: none;
+      background: transparent;
+      padding-right: 6px;
+    }
+
+    .weight-unit {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 15px;
+      user-select: none;
     }
 
     .video-box {
@@ -368,6 +394,40 @@
     .hidden-input {
       display: none;
     }
+
+    /* Animazioni SVG degli esercizi */
+    .anim-card {
+      text-align: center;
+      padding: 12px;
+    }
+    .fig { stroke: #0a84ff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .bar { stroke: #ff9500; stroke-width: 6; stroke-linecap: round; }
+    .floor { stroke: #6e6e73; stroke-width: 3; stroke-dasharray: 6 6; }
+    @keyframes squatMove {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(26px); }
+    }
+    @keyframes pressMove {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-26px); }
+    }
+    @keyframes pushupMove {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(12deg); }
+    }
+    @keyframes curlMove {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-75deg); }
+    }
+    @keyframes pulseCore {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .anim-squat { animation: squatMove 2.2s ease-in-out infinite; }
+    .anim-press { animation: pressMove 2s ease-in-out infinite; }
+    .anim-pushup { transform-origin: 185px 115px; animation: pushupMove 2.2s ease-in-out infinite; }
+    .anim-curl { transform-origin: 115px 78px; animation: curlMove 1.8s ease-in-out infinite; }
+    .anim-plank { animation: pulseCore 1.8s ease-in-out infinite; }
   </style>
 </head>
 <body>
@@ -399,6 +459,207 @@
       const link = document.getElementById("apple-touch-icon");
       if (link) link.href = canvas.toDataURL("image/png");
     })();
+
+    // Dizionario esercizi allenato
+    const EXERCISE_DB = [
+      {
+        name: "Panca Piana Bilanciere",
+        keywords: ["panca", "panca piana", "bench", "chest press", "petto"],
+        usesWeight: true,
+        defaultRest: "90 sec",
+        animType: "bench",
+        tips: "Scapole addotte e abbassate, piedi ben piantati a terra, scendi fino a sfiorare il petto."
+      },
+      {
+        name: "Piegamenti sulle braccia (Push-up)",
+        keywords: ["piegamenti", "flessioni", "push up", "pushup", "push-up"],
+        usesWeight: false,
+        defaultRest: "60 sec",
+        animType: "pushup",
+        tips: "Corpo in linea come una tavola, gomiti a circa 45° rispetto al busto, addome contratto."
+      },
+      {
+        name: "Squat",
+        keywords: ["squat", "accosciata", "back squat", "front squat", "gambe"],
+        usesWeight: true,
+        defaultRest: "90 sec",
+        animType: "squat",
+        tips: "Talloni ben appoggiati, ginocchia in linea con le punte dei piedi, schiena neutra."
+      },
+      {
+        name: "Affondi",
+        keywords: ["affondi", "affondo", "lunge", "lunges", "bulgari"],
+        usesWeight: true,
+        defaultRest: "60 sec",
+        animType: "squat",
+        tips: "Passo ampio, busto eretto, scendi fino a formare due angoli di 90° con le ginocchia."
+      },
+      {
+        name: "Stacco da Terra (Deadlift)",
+        keywords: ["stacco", "stacchi", "deadlift", "rumeno", "rdl"],
+        usesWeight: true,
+        defaultRest: "120 sec",
+        animType: "squat",
+        tips: "Bilanciere vicino alle tibie, schiena piatta, spingi con i talloni attivando glutei e femorali."
+      },
+      {
+        name: "Trazioni alla Sbarra (Pull-up)",
+        keywords: ["trazioni", "trazione", "pull up", "pullup", "chin up", "sbarra"],
+        usesWeight: false,
+        defaultRest: "90 sec",
+        animType: "press",
+        tips: "Parti a braccia distese, porta il petto verso la sbarra senza slanciare le gambe."
+      },
+      {
+        name: "Lat Machine",
+        keywords: ["lat", "lat machine", "pulldown", "dorsali"],
+        usesWeight: true,
+        defaultRest: "75 sec",
+        animType: "press",
+        tips: "Tira la sbarra verso la parte alta del petto guidando il movimento con i gomiti."
+      },
+      {
+        name: "Rematore con Manubrio / Bilanciere",
+        keywords: ["rematore", "row", "pulley", "dorso"],
+        usesWeight: true,
+        defaultRest: "75 sec",
+        animType: "curl",
+        tips: "Busto inclinato a 45°, schiena dritta, porta il peso verso l'ombelico stringendo le scapole."
+      },
+      {
+        name: "Military Press / Lento Avanti",
+        keywords: ["military", "lento avanti", "spalle", "shoulder press", "alzate"],
+        usesWeight: true,
+        defaultRest: "90 sec",
+        animType: "press",
+        tips: "Addome e glutei contratti per non inarcare la zona lombare, spingi sopra la testa."
+      },
+      {
+        name: "Curl Bicipiti",
+        keywords: ["curl", "bicipiti", "bicipite", "hammer", "martello"],
+        usesWeight: true,
+        defaultRest: "60 sec",
+        animType: "curl",
+        tips: "Gomiti fermi lungo i fianchi, sali controllato senza dondolare con la schiena."
+      },
+      {
+        name: "French Press / Pushdown Tricipiti",
+        keywords: ["tricipiti", "tricipite", "french press", "pushdown", "dip"],
+        usesWeight: true,
+        defaultRest: "60 sec",
+        animType: "curl",
+        tips: "Tieni i gomiti stretti e fermi, estendi completamente l'avambraccio."
+      },
+      {
+        name: "Plank Addominale",
+        keywords: ["plank", "isometria", "core"],
+        usesWeight: false,
+        defaultRest: "45 sec",
+        animType: "plank",
+        tips: "Gomiti sotto le spalle, bacino in retroversione, respira lentamente senza cedere con i fianchi."
+      },
+      {
+        name: "Crunch / Addominali",
+        keywords: ["crunch", "addominali", "addome", "sit up", "situp"],
+        usesWeight: false,
+        defaultRest: "45 sec",
+        animType: "plank",
+        tips: "Solleva solo le spalle da terra contraendo l'addome, senza tirare il collo con le mani."
+      }
+    ];
+
+    const WEIGHT_HINTS = [
+      "bilanciere", "manubri", "manubrio", "kettlebell", "macchina", "machine",
+      "cavi", "cavo", "leg press", "leg extension", "leg curl", "calf", "polpacci", "croci"
+    ];
+
+    function findExerciseProfile(rawName) {
+      const lower = String(rawName || "").toLowerCase();
+      for (const item of EXERCISE_DB) {
+        if (item.keywords.some((kw) => lower.includes(kw))) {
+          return item;
+        }
+      }
+      const hasWeightHint = WEIGHT_HINTS.some((w) => lower.includes(w));
+      const formatted = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : "Esercizio";
+      return {
+        name: formatted,
+        usesWeight: hasWeightHint,
+        defaultRest: "60 sec",
+        animType: "press",
+        tips: ""
+      };
+    }
+
+    function getExerciseAnimationSVG(animType) {
+      const animations = {
+        squat: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="30" y1="125" x2="210" y2="125" class="floor"/>
+            <g class="anim-squat">
+              <circle cx="120" cy="30" r="11" class="fig"/>
+              <line x1="80" y1="46" x2="160" y2="46" class="bar"/>
+              <line x1="120" y1="41" x2="120" y2="82" class="fig"/>
+              <polyline points="120,82 95,102 105,123" class="fig"/>
+              <polyline points="120,82 145,102 135,123" class="fig"/>
+            </g>
+          </svg>`,
+        bench: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="50" y1="112" x2="190" y2="112" class="floor"/>
+            <rect x="65" y="92" width="100" height="10" rx="4" fill="#6e6e73"/>
+            <circle cx="75" cy="80" r="10" class="fig"/>
+            <line x1="85" y1="85" x2="155" y2="85" class="fig"/>
+            <g class="anim-press">
+              <line x1="95" y1="58" x2="135" y2="58" class="bar"/>
+              <line x1="115" y1="85" x2="115" y2="58" class="fig"/>
+            </g>
+          </svg>`,
+        press: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="40" y1="128" x2="200" y2="128" class="floor"/>
+            <circle cx="120" cy="46" r="10" class="fig"/>
+            <line x1="120" y1="56" x2="120" y2="94" class="fig"/>
+            <line x1="120" y1="94" x2="108" y2="126" class="fig"/>
+            <line x1="120" y1="94" x2="132" y2="126" class="fig"/>
+            <g class="anim-press">
+              <line x1="82" y1="54" x2="158" y2="54" class="bar"/>
+              <polyline points="95,54 95,66 120,66 145,66 145,54" class="fig"/>
+            </g>
+          </svg>`,
+        pushup: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="30" y1="118" x2="210" y2="118" class="floor"/>
+            <g class="anim-pushup">
+              <circle cx="68" cy="74" r="10" class="fig"/>
+              <line x1="78" y1="80" x2="185" y2="114" class="fig"/>
+              <line x1="92" y1="85" x2="92" y2="116" class="fig"/>
+            </g>
+          </svg>`,
+        curl: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="40" y1="128" x2="200" y2="128" class="floor"/>
+            <circle cx="115" cy="30" r="10" class="fig"/>
+            <line x1="115" y1="40" x2="115" y2="88" class="fig"/>
+            <line x1="115" y1="88" x2="105" y2="126" class="fig"/>
+            <line x1="115" y1="88" x2="125" y2="126" class="fig"/>
+            <line x1="115" y1="48" x2="115" y2="78" class="fig"/>
+            <g class="anim-curl">
+              <line x1="115" y1="78" x2="148" y2="78" class="fig"/>
+              <circle cx="152" cy="78" r="6" fill="#ff9500"/>
+            </g>
+          </svg>`,
+        plank: `
+          <svg viewBox="0 0 240 140" width="100%" height="130">
+            <line x1="30" y1="116" x2="210" y2="116" class="floor"/>
+            <circle cx="62" cy="80" r="10" class="fig"/>
+            <line x1="72" y1="86" x2="188" y2="112" class="fig"/>
+            <polyline points="84,89 84,113 104,113" class="fig"/>
+            <ellipse cx="130" cy="99" rx="22" ry="6" fill="rgba(52,199,89,0.35)" class="anim-plank"/>
+          </svg>`
+      };
+      return animations[animType] || animations.press;
+    }
 
     // Database locale IndexedDB
     const DB_NAME = "JohnsStrenghtDB";
@@ -650,18 +911,21 @@
               <div class="card empty-state">
                 <p>Nessun esercizio inserito. Tocca <strong>+ Esercizio</strong> in alto a destra.</p>
               </div>
-            ` : workout.exercises.map((ex, idx) => `
-              <div class="card list-item" onclick="openExercise('${ex.id}')">
-                <div style="min-width:0;">
-                  <div class="item-title">${idx + 1}. ${escapeHtml(ex.name)}</div>
-                  <div class="item-sub">${escapeHtml(ex.sets)} serie × ${escapeHtml(ex.reps)} rip • Rec: ${escapeHtml(ex.rest)}</div>
+            ` : workout.exercises.map((ex, idx) => {
+              const pesoBadge = ex.weight ? ` • 🏋️ ${escapeHtml(ex.weight)} kg` : "";
+              return `
+                <div class="card list-item" onclick="openExercise('${ex.id}')">
+                  <div style="min-width:0;">
+                    <div class="item-title">${idx + 1}. ${escapeHtml(ex.name)}</div>
+                    <div class="item-sub">${escapeHtml(ex.sets)} serie × ${escapeHtml(ex.reps)} rip${pesoBadge} • Rec: ${escapeHtml(ex.rest)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    ${ex.videoId ? `<span class="badge-video">🎥 Video</span>` : ""}
+                    <span style="color:var(--text-secondary);font-size:20px;">›</span>
+                  </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  ${ex.videoId ? `<span class="badge-video">🎥 Video</span>` : ""}
-                  <span style="color:var(--text-secondary);font-size:20px;">›</span>
-                </div>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
             <div style="margin-top:28px;text-align:center;">
               <button class="btn btn-danger" onclick="deleteWorkout('${workout.id}')">Elimina questa scheda</button>
             </div>
@@ -675,6 +939,10 @@
         const ex = getCurrentExercise();
         if (!workout || !ex) { state.view = "workoutDetail"; return render(); }
 
+        const matched = findExerciseProfile(ex.name);
+        const showWeight = ex.usesWeight !== undefined ? ex.usesWeight : matched.usesWeight;
+        const animType = ex.animType || matched.animType;
+
         root.innerHTML = `
           <header>
             <div class="header-left">
@@ -683,6 +951,14 @@
             </div>
           </header>
           <div class="container">
+            <div class="section-title">Guida Animata Esecuzione</div>
+            <div class="card anim-card">
+              ${getExerciseAnimationSVG(animType)}
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">
+                Esecuzione animata • Registra qui sotto il tuo mini-video reale
+              </div>
+            </div>
+
             <div class="section-title">Mini-Video Dimostrativo</div>
             <div class="card">
               <div class="video-box">
@@ -726,6 +1002,20 @@
                   <label class="field-label">Ripetizioni / Tempo</label>
                   <input type="text" value="${escapeHtml(ex.reps)}" oninput="updateExerciseField('reps', this.value)" />
                 </div>
+                ${showWeight ? `
+                  <div>
+                    <label class="field-label">Peso / Carico</label>
+                    <div class="weight-input-box">
+                      <input type="number" inputmode="decimal" step="0.5" placeholder="0" value="${escapeHtml(ex.weight || "")}" oninput="updateExerciseField('weight', this.value)" />
+                      <span class="weight-unit">kg</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div>
+                    <label class="field-label">Carico</label>
+                    <button type="button" class="btn btn-secondary" style="width:100%; padding:12px;" onclick="enableWeightForExercise()">Corpo libero (+ kg)</button>
+                  </div>
+                `}
                 <div>
                   <label class="field-label">Recupero</label>
                   <input type="text" value="${escapeHtml(ex.rest)}" oninput="updateExerciseField('rest', this.value)" />
@@ -733,7 +1023,7 @@
               </div>
               <div>
                 <label class="field-label">Note e consigli di esecuzione</label>
-                <textarea placeholder="Scrivi qui postura, respirazione o peso usato..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
+                <textarea placeholder="Scrivi qui postura, respirazione o dettagli..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
               </div>
             </div>
             <div style="margin-top:24px;text-align:center;">
@@ -752,7 +1042,7 @@
           <div class="modal-backdrop" onclick="closeModal(event)">
             <div class="modal" onclick="event.stopPropagation()">
               <h2 style="margin-top:0;">⚡️ Algoritmo Smart</h2>
-              <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">Incolla gli esercizi tutti di fila. L'algoritmo riconoscerà in automatico nome, serie (es. 4x12) e recuperi (es. rec 90).</p>
+              <p style="font-size:14px; color:var(--text-secondary); margin-bottom:16px;">Incolla gli esercizi tutti di fila: riconosce nome ufficiale, serie (es. 4x10), chili (es. 50kg) e recuperi (es. rec 90).</p>
               
               <label class="field-label">A quale familiare assegno la scheda?</label>
               <select id="smart-profile" style="margin-bottom:12px;">
@@ -761,10 +1051,10 @@
               </select>
 
               <label class="field-label">Titolo Scheda</label>
-              <input id="smart-title" type="text" placeholder="Es. Nuova Scheda I.A." style="margin-bottom:12px;" />
+              <input id="smart-title" type="text" placeholder="Es. Scheda Forza A" style="margin-bottom:12px;" />
 
               <label class="field-label">Testo Libero Esercizi (divisi da virgola o a capo)</label>
-              <textarea id="smart-text" placeholder="Panca piana 4x10 rec 90, Squat 3x12 rec 60 sec, Trazioni 4x8..."></textarea>
+              <textarea id="smart-text" placeholder="Panca 4x10 50kg rec 90, Squat 4x8 70kg, Plank 3x60..."></textarea>
 
               <div class="btn-row" style="margin-top:20px;">
                 <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
@@ -843,65 +1133,67 @@
       render();
     }
 
-    // --- NUOVA LOGICA: ALGORITMO SMART PARSER ---
     async function generateSmartWorkout() {
       const profileId = document.getElementById("smart-profile")?.value;
-      const title = document.getElementById("smart-title").value.trim() || "Scheda Smart";
-      const rawText = document.getElementById("smart-text").value.trim();
+      const title = (document.getElementById("smart-title")?.value || "").trim() || "Scheda Smart";
+      const rawText = (document.getElementById("smart-text")?.value || "").trim();
 
       if (!rawText || !profileId) {
         alert("Inserisci almeno un esercizio e seleziona un profilo!");
         return;
       }
 
-      // Dividiamo il testo per virgole o andate a capo
-      const lines = rawText.split(/,|\n/).filter(l => l.trim().length > 0);
+      const lines = rawText.split(/,|\n/).filter((l) => l.trim().length > 0);
 
-      const parsedExercises = lines.map(line => {
-        let name = line.trim();
+      const parsedExercises = lines.map((line) => {
+        let text = line.trim();
         let sets = "3";
         let reps = "10";
-        let rest = "60 sec";
+        let rest = "";
+        let weight = "";
 
-        // Cerca pattern tipo 4x12, 4X12 o 4 x 12
-        const setsRepsMatch = name.match(/(\d+)\s*[xX\*]\s*(\d+)/);
-        if (setsRepsMatch) {
-          sets = setsRepsMatch[1];
-          reps = setsRepsMatch[2];
-          name = name.replace(setsRepsMatch[0], ""); 
+        const srMatch = text.match(/(\d+)\s*[xX\*]\s*(\d+)/);
+        if (srMatch) {
+          sets = srMatch[1];
+          reps = srMatch[2];
+          text = text.replace(srMatch[0], " ");
         }
 
-        // Cerca pattern tipo rec 60 sec, recupero 90, rec 1 min
-        const restMatch = name.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
+        const weightMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+        if (weightMatch) {
+          weight = weightMatch[1].replace(",", ".");
+          text = text.replace(weightMatch[0], " ");
+        }
+
+        const restMatch = text.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
         if (restMatch) {
           rest = restMatch[1] + " " + (restMatch[2] || "sec");
-          name = name.replace(restMatch[0], ""); 
+          text = text.replace(restMatch[0], " ");
         }
 
-        // Ripulisce il nome da virgole o trattini rimasti ai lati
-        name = name.replace(/^[,\-\s]+|[,\-\s]+$/g, "");
-        if (!name) name = "Esercizio Extra";
-
-        // Mette la prima lettera maiuscola
-        name = name.charAt(0).toUpperCase() + name.slice(1);
+        const cleanName = text.replace(/^[,\-\s]+|[,\-\s]+$/g, "").replace(/\s{2,}/g, " ");
+        const matched = findExerciseProfile(cleanName || "Esercizio");
 
         return {
           id: "e-" + uid(),
-          name: name,
+          name: matched.name,
           sets: sets,
           reps: reps,
-          rest: rest,
-          notes: "Esercript generato da Algoritmo Smart",
+          weight: weight,
+          usesWeight: matched.usesWeight || Boolean(weight),
+          animType: matched.animType,
+          rest: rest || matched.defaultRest,
+          notes: matched.tips || "Esercizio riconosciuto da Smart Coach",
           videoId: null
         };
       });
 
-      const profile = state.profiles.find(p => p.id === profileId);
+      const profile = state.profiles.find((p) => p.id === profileId);
       if (profile) {
         profile.workouts.push({
           id: "w-" + uid(),
           title: title,
-          day: "Appena Creata",
+          day: "Scheda Smart",
           exercises: parsedExercises
         });
         await saveProfiles();
@@ -909,6 +1201,14 @@
 
       closeModal();
       openProfile(profileId);
+    }
+
+    async function enableWeightForExercise() {
+      const ex = getCurrentExercise();
+      if (!ex) return;
+      ex.usesWeight = true;
+      await saveProfiles();
+      render();
     }
 
     async function createProfile() {
@@ -1018,6 +1318,9 @@
         name: "Nuovo Esercizio",
         sets: "3",
         reps: "12",
+        weight: "",
+        usesWeight: true,
+        animType: "press",
         rest: "60 sec",
         notes: "",
         videoId: null
@@ -1049,6 +1352,10 @@
       const ex = getCurrentExercise();
       if (!ex) return;
       ex[field] = value;
+      if (field === "name") {
+        const matched = findExerciseProfile(value);
+        ex.animType = matched.animType;
+      }
       if (field === "rest" && !state.timerRunning) {
         state.timerSeconds = parseRestSeconds(value);
         const disp = document.getElementById("timer-display");
@@ -1136,428 +1443,3 @@
   </script>
 </body>
 </html>
-<script src="smart_upgrades.js"></script>
-/* ==========================================================================
-   MODULO AGGIUNTIVO: smart_upgrades.js
-   - Dizionario esercizi allenato (Smart Parser v2)
-   - Casella Peso con unità "kg" intelligente (solo esercizi con carico)
-   - Animazioni SVG di esecuzione + Mini-Video personalizzati
-   ========================================================================== */
-
-(function () {
-  "use strict";
-
-  // 1. ARCHIVIO ESERCIZI ALLENATO (Sinonimi, Carico, Recupero, Animazione, Note)
-  const EXERCISE_DB = [
-    {
-      id: "panca_piana",
-      name: "Panca Piana Bilanciere",
-      keywords: ["panca", "panca piana", "bench", "chest press", "petto"],
-      usesWeight: true,
-      defaultRest: "90 sec",
-      animType: "bench",
-      tips: "Scapole addotte e abbassate, piedi ben piantati a terra, scendi fino a sfiorare il petto."
-    },
-    {
-      id: "piegamenti",
-      name: "Piegamenti sulle braccia (Push-up)",
-      keywords: ["piegamenti", "flessioni", "push up", "pushup", "push-up"],
-      usesWeight: false,
-      defaultRest: "60 sec",
-      animType: "pushup",
-      tips: "Corpo in linea come una tavola, gomiti a circa 45° rispetto al busto, addome contratto."
-    },
-    {
-      id: "squat",
-      name: "Squat",
-      keywords: ["squat", "accosciata", "back squat", "front squat", "gambe"],
-      usesWeight: true,
-      defaultRest: "90 sec",
-      animType: "squat",
-      tips: "Talloni ben appoggiati, ginocchia in linea con le punte dei piedi, schiena neutra."
-    },
-    {
-      id: "affondi",
-      name: "Affondi",
-      keywords: ["affondi", "affondo", "lunge", "lunges", "bulgari"],
-      usesWeight: true,
-      defaultRest: "60 sec",
-      animType: "lunge",
-      tips: "Passo ampio, busto eretto, scendi fino a formare due angoli di 90° con le ginocchia."
-    },
-    {
-      id: "stacco",
-      name: "Stacco da Terra (Deadlift)",
-      keywords: ["stacco", "stacchi", "deadlift", "rumeno", "rdl"],
-      usesWeight: true,
-      defaultRest: "120 sec",
-      animType: "deadlift",
-      tips: "Bilanciere vicino alle tibie, schiena piatta, spingi con i talloni attivando glutei e femorali."
-    },
-    {
-      id: "trazioni",
-      name: "Trazioni alla Sbarra (Pull-up)",
-      keywords: ["trazioni", "trazione", "pull up", "pullup", "chin up", "sbarra"],
-      usesWeight: false,
-      defaultRest: "90 sec",
-      animType: "pullup",
-      tips: "Parti a braccia distese, porta il petto verso la sbarra senza slanciare le gambe."
-    },
-    {
-      id: "lat_machine",
-      name: "Lat Machine",
-      keywords: ["lat", "lat machine", "pulldown", "dorsali"],
-      usesWeight: true,
-      defaultRest: "75 sec",
-      animType: "pullup",
-      tips: "Tira la sbarra verso la parte alta del petto guidando il movimento con i gomiti."
-    },
-    {
-      id: "rematore",
-      name: "Rematore con Manubrio / Bilanciere",
-      keywords: ["rematore", "row", "pulley", "dorso"],
-      usesWeight: true,
-      defaultRest: "75 sec",
-      animType: "row",
-      tips: "Busto inclinato a 45°, schiena dritta, porta il peso verso l'ombelico stringendo le scapole."
-    },
-    {
-      id: "military_press",
-      name: "Military Press / Lento Avanti",
-      keywords: ["military", "lento avanti", "spalle", "shoulder press", "alzate"],
-      usesWeight: true,
-      defaultRest: "90 sec",
-      animType: "press",
-      tips: "Addome e glutei contratti per non inarcare la zona lombare, spingi sopra la testa."
-    },
-    {
-      id: "curl_bicipiti",
-      name: "Curl Bicipiti",
-      keywords: ["curl", "bicipiti", "bicipite", "hammer", "martello"],
-      usesWeight: true,
-      defaultRest: "60 sec",
-      animType: "curl",
-      tips: "Gomiti fermi lungo i fianchi, sali controllato senza dondolare con la schiena."
-    },
-    {
-      id: "french_press",
-      name: "French Press / Pushdown Tricipiti",
-      keywords: ["tricipiti", "tricipite", "french press", "pushdown", "dip"],
-      usesWeight: true,
-      defaultRest: "60 sec",
-      animType: "curl",
-      tips: "Tieni i gomiti stretti e fermi, estendi completamente l'avambraccio."
-    },
-    {
-      id: "plank",
-      name: "Plank Addominale",
-      keywords: ["plank", "isometria", "core"],
-      usesWeight: false,
-      defaultRest: "45 sec",
-      animType: "plank",
-      tips: "Gomiti sotto le spalle, bacino in retroversione, respira lentamente senza cedere con i fianchi."
-    },
-    {
-      id: "crunch",
-      name: "Crunch / Addominali",
-      keywords: ["crunch", "addominali", "addome", "sit up", "situp"],
-      usesWeight: false,
-      defaultRest: "45 sec",
-      animType: "crunch",
-      tips: "Solleva solo le spalle da terra contraendo l'addome, senza tirare il collo con le mani."
-    }
-  ];
-
-  // Parole chiave che indicano chiaramente un esercizio con pesi anche se non è nel DB
-  const WEIGHT_HINTS = [
-    "bilanciere", "manubri", "manubrio", "kettlebell", "macchina", "machine",
-    "cavi", "cavo", "leg press", "leg extension", "leg curl", "calf", "polpacci", "croci"
-  ];
-
-  function findExerciseProfile(rawName) {
-    const lower = rawName.toLowerCase();
-    for (const item of EXERCISE_DB) {
-      if (item.keywords.some((kw) => lower.includes(kw))) {
-        return item;
-      }
-    }
-    const hasWeightHint = WEIGHT_HINTS.some((w) => lower.includes(w));
-    return {
-      id: "custom",
-      name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
-      usesWeight: hasWeightHint,
-      defaultRest: "60 sec",
-      animType: "generic",
-      tips: ""
-    };
-  }
-
-  // 2. GENERATORE ANIMAZIONI SVG DI ESECUZIONE
-  function getExerciseAnimationSVG(animType) {
-    const commonStyle = `
-      <style>
-        .fig { stroke: #0a84ff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-        .bar { stroke: #ff9500; stroke-width: 6; stroke-linecap: round; }
-        .floor { stroke: #6e6e73; stroke-width: 3; stroke-dasharray: 6 6; }
-        @keyframes squatMove {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(28px); }
-        }
-        @keyframes pressMove {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-28px); }
-        }
-        @keyframes pushupMove {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(12deg); }
-        }
-        @keyframes curlMove {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(-75deg); }
-        }
-        @keyframes pulseCore {
-          0%, 100% { opacity: 0.4; }
-          50% { opacity: 1; }
-        }
-        .anim-squat { animation: squatMove 2.2s ease-in-out infinite; }
-        .anim-press { animation: pressMove 2s ease-in-out infinite; }
-        .anim-pushup { transform-origin: 185px 115px; animation: pushupMove 2.2s ease-in-out infinite; }
-        .anim-curl { transform-origin: 115px 78px; animation: curlMove 1.8s ease-in-out infinite; }
-        .anim-plank { animation: pulseCore 1.8s ease-in-out infinite; }
-      </style>
-    `;
-
-    const animations = {
-      squat: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="30" y1="130" x2="210" y2="130" class="floor"/>
-          <g class="anim-squat">
-            <circle cx="120" cy="32" r="11" class="fig"/>
-            <line x1="80" y1="48" x2="160" y2="48" class="bar"/>
-            <line x1="120" y1="43" x2="120" y2="85" class="fig"/>
-            <polyline points="120,85 95,105 105,128" class="fig"/>
-            <polyline points="120,85 145,105 135,128" class="fig"/>
-          </g>
-        </svg>`,
-      bench: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="50" y1="115" x2="190" y2="115" class="floor"/>
-          <rect x="65" y="95" width="100" height="10" rx="4" fill="#6e6e73"/>
-          <circle cx="75" cy="83" r="10" class="fig"/>
-          <line x1="85" y1="88" x2="155" y2="88" class="fig"/>
-          <g class="anim-press">
-            <line x1="95" y1="62" x2="135" y2="62" class="bar"/>
-            <line x1="115" y1="88" x2="115" y2="62" class="fig"/>
-          </g>
-        </svg>`,
-      press: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="40" y1="132" x2="200" y2="132" class="floor"/>
-          <circle cx="120" cy="48" r="10" class="fig"/>
-          <line x1="120" y1="58" x2="120" y2="96" class="fig"/>
-          <line x1="120" y1="96" x2="108" y2="130" class="fig"/>
-          <line x1="120" y1="96" x2="132" y2="130" class="fig"/>
-          <g class="anim-press">
-            <line x1="82" y1="56" x2="158" y2="56" class="bar"/>
-            <polyline points="95,56 95,68 120,68 145,68 145,56" class="fig"/>
-          </g>
-        </svg>`,
-      pushup: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="30" y1="120" x2="210" y2="120" class="floor"/>
-          <g class="anim-pushup">
-            <circle cx="68" cy="76" r="10" class="fig"/>
-            <line x1="78" y1="82" x2="185" y2="116" class="fig"/>
-            <line x1="92" y1="87" x2="92" y2="118" class="fig"/>
-          </g>
-        </svg>`,
-      curl: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="40" y1="132" x2="200" y2="132" class="floor"/>
-          <circle cx="115" cy="32" r="10" class="fig"/>
-          <line x1="115" y1="42" x2="115" y2="90" class="fig"/>
-          <line x1="115" y1="90" x2="105" y2="130" class="fig"/>
-          <line x1="115" y1="90" x2="125" y2="130" class="fig"/>
-          <line x1="115" y1="50" x2="115" y2="78" class="fig"/>
-          <g class="anim-curl">
-            <line x1="115" y1="78" x2="148" y2="78" class="fig"/>
-            <circle cx="152" cy="78" r="6" fill="#ff9500"/>
-          </g>
-        </svg>`,
-      plank: `
-        <svg viewBox="0 0 240 150" width="100%" height="140">
-          ${commonStyle}
-          <line x1="30" y1="118" x2="210" y2="118" class="floor"/>
-          <circle cx="62" cy="82" r="10" class="fig"/>
-          <line x1="72" y1="88" x2="188" y2="114" class="fig"/>
-          <polyline points="84,91 84,115 104,115" class="fig"/>
-          <ellipse cx="130" cy="101" rx="22" ry="6" fill="rgba(52,199,89,0.35)" class="anim-plank"/>
-        </svg>`
-    };
-
-    return animations[animType] || animations.press;
-  }
-
-  // 3. MOTORE SMART POTENZIATO (Sovrascrive generateSmartWorkout con dizionario e kg)
-  window.generateSmartWorkout = async function () {
-    const profileId = document.getElementById("smart-profile")?.value;
-    const title = (document.getElementById("smart-title")?.value || "").trim() || "Scheda Smart";
-    const rawText = (document.getElementById("smart-text")?.value || "").trim();
-
-    if (!rawText || !profileId) {
-      alert("Inserisci almeno un esercizio e seleziona un familiare!");
-      return;
-    }
-
-    const lines = rawText.split(/,|\n/).filter((l) => l.trim().length > 0);
-
-    const parsedExercises = lines.map((line) => {
-      let text = line.trim();
-      let sets = "3";
-      let reps = "10";
-      let rest = "";
-      let weight = "";
-
-      // Estrae serie x ripetizioni (es. 4x12, 3 x 10)
-      const srMatch = text.match(/(\d+)\s*[xX\*]\s*(\d+)/);
-      if (srMatch) {
-        sets = srMatch[1];
-        reps = srMatch[2];
-        text = text.replace(srMatch[0], " ");
-      }
-
-      // Estrae peso in kg (es. 60kg, 60 kg, 12.5 kg)
-      const weightMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
-      if (weightMatch) {
-        weight = weightMatch[1].replace(",", ".");
-        text = text.replace(weightMatch[0], " ");
-      }
-
-      // Estrae recupero (es. rec 90, recupero 60 sec, rest 2 min)
-      const restMatch = text.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
-      if (restMatch) {
-        rest = restMatch[1] + " " + (restMatch[2] || "sec");
-        text = text.replace(restMatch[0], " ");
-      }
-
-      const cleanName = text.replace(/^[,\-\s]+|[,\-\s]+$/g, "").replace(/\s{2,}/g, " ");
-      const matched = findExerciseProfile(cleanName || "Esercizio");
-
-      return {
-        id: "e-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: matched.name,
-        sets: sets,
-        reps: reps,
-        weight: weight,
-        usesWeight: matched.usesWeight || Boolean(weight),
-        animType: matched.animType,
-        rest: rest || matched.defaultRest,
-        notes: matched.tips || "Esercizio riconosciuto da Smart Coach",
-        videoId: null
-      };
-    });
-
-    const profile = state.profiles.find((p) => p.id === profileId);
-    if (profile) {
-      profile.workouts.push({
-        id: "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        title: title,
-        day: "Scheda Smart",
-        exercises: parsedExercises
-      });
-      await saveProfiles();
-    }
-
-    closeModal();
-    openProfile(profileId);
-  };
-
-  // 4. AGGIORNA LA SCHERMATA DETTAGLIO ESERCIZIO (Peso in "kg" + Animazione + Mini-Video)
-  const originalRender = window.render;
-  window.render = function () {
-    originalRender();
-
-    // Aggiorna i sottotitoli nella lista esercizi mostrando anche i kg se presenti
-    if (state.view === "workoutDetail") {
-      const workout = getCurrentWorkout();
-      if (!workout) return;
-      const cards = document.querySelectorAll(".container .card.list-item");
-      workout.exercises.forEach((ex, idx) => {
-        const subEl = cards[idx]?.querySelector(".item-sub");
-        if (subEl) {
-          const pesoLabel = ex.weight ? ` • 🏋️ ${ex.weight} kg` : "";
-          subEl.textContent = `${ex.sets} serie × ${ex.reps} rip${pesoLabel} • Rec: ${ex.rest}`;
-        }
-      });
-    }
-
-    // Arricchisce la pagina del singolo esercizio con Animazione SVG e casella Peso "kg"
-    if (state.view === "exerciseDetail") {
-      const ex = getCurrentExercise();
-      if (!ex) return;
-
-      const matched = findExerciseProfile(ex.name);
-      const showWeight = ex.usesWeight !== undefined ? ex.usesWeight : matched.usesWeight;
-      const animType = ex.animType || matched.animType;
-
-      // A) Inserisce la Guida Animata sopra al box del Mini-Video
-      const container = document.querySelector(".container");
-      const firstSection = container?.querySelector(".section-title");
-      if (container && firstSection && !document.getElementById("anim-guide-card")) {
-        const animSection = document.createElement("div");
-        animSection.id = "anim-guide-card";
-        animSection.innerHTML = `
-          <div class="section-title">Guida Animata Esecuzione</div>
-          <div class="card" style="text-align:center; padding:12px;">
-            ${getExerciseAnimationSVG(animType)}
-            <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">
-              Esecuzione animata • Registra qui sotto il tuo mini-video reale
-            </div>
-          </div>
-        `;
-        container.insertBefore(animSection, firstSection);
-      }
-
-      // B) Inserisce la casella Peso con unità "kg" fissa accanto a Serie e Ripetizioni
-      const formGrid = document.querySelector(".form-grid");
-      if (formGrid && !document.getElementById("weight-field-wrapper")) {
-        const wrapper = document.createElement("div");
-        wrapper.id = "weight-field-wrapper";
-
-        if (showWeight) {
-          wrapper.innerHTML = `
-            <label class="field-label">Peso / Carico</label>
-            <div style="display:flex; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding-right:12px;">
-              <input type="number" inputmode="decimal" step="0.5" placeholder="0"
-                value="${ex.weight || ""}"
-                style="border:none; background:transparent; width:100%; padding:12px 8px 12px 14px; font-size:16px; color:var(--text); outline:none;"
-                oninput="updateExerciseField('weight', this.value)" />
-              <span style="font-weight:700; color:var(--text-secondary); font-size:15px;">kg</span>
-            </div>
-          `;
-        } else {
-          wrapper.innerHTML = `
-            <label class="field-label">Carico</label>
-            <button type="button" class="btn btn-secondary" style="width:100%; padding:12px;"
-              onclick="enableWeightForExercise()">Corpo libero (+ aggiungi kg)</button>
-          `;
-        }
-        formGrid.appendChild(wrapper);
-      }
-    }
-  };
-
-  // Permette di attivare manualmente i kg anche su un esercizio a corpo libero (es. zavorra)
-  window.enableWeightForExercise = async function () {
-    const ex = getCurrentExercise();
-    if (!ex) return;
-    ex.usesWeight = true;
-    await saveProfiles();
-    render();
-  };
-})();
