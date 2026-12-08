@@ -3,32 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>John's Strenght</title>
-
-  <!-- Configurazione Web App per Schermata Home iPad / iPhone -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="John's Strenght" />
-  <meta name="theme-color" content="#F2F2F7" />
-
-  <!-- Icona App personalizzata -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%230051D5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cg fill='%23FFFFFF'%3E%3Crect x='146' y='240' width='220' height='32' rx='10'/%3E%3Crect x='110' y='176' width='36' height='160' rx='14'/%3E%3Crect x='68' y='204' width='30' height='104' rx='12'/%3E%3Crect x='366' y='176' width='36' height='160' rx='14'/%3E%3Crect x='414' y='204' width='30' height='104' rx='12'/%3E%3C/g%3E%3C/svg%3E" />
-
+  <meta name="theme-color" content="#0f172a" />
+  <title>John's Strenght</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F2F2F7;
-      --card: #FFFFFF;
-      --text: #1C1C1E;
-      --secondary: #6E6E73;
-      --border: #E5E5EA;
-      --blue: #007AFF;
-      --blue-soft: rgba(0, 122, 255, 0.12);
-      --red: #FF3B30;
-      --red-soft: rgba(255, 59, 48, 0.12);
-      --green: #34C759;
-      --green-soft: rgba(52, 199, 89, 0.14);
-      --orange: #FF9500;
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-secondary: #e5e5ea;
+      --text: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --accent: #007aff;
+      --danger: #ff3b30;
+      --success: #34c759;
+      --border: rgba(60, 60, 67, 0.14);
       --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --card-secondary: #2c2c2e;
+        --text: #ffffff;
+        --text-secondary: #98989f;
+        --accent: #0a84ff;
+        --danger: #ff453a;
+        --success: #30d158;
+        --border: rgba(255, 255, 255, 0.14);
+      }
     }
 
     * {
@@ -41,133 +50,106 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      padding-bottom: calc(32px + var(--safe-bottom));
+      overscroll-behavior-y: none;
     }
 
-    /* Barra superiore fissa */
     header {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(242, 242, 247, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      z-index: 50;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: calc(12px + var(--safe-top)) 20px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .nav-left, .nav-right {
+    @media (prefers-color-scheme: dark) {
+      header {
+        background: rgba(28, 28, 30, 0.85);
+      }
+    }
+
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 96px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .nav-right {
-      justify-content: flex-end;
-    }
-
-    .nav-title {
-      font-size: 17px;
+    h1 {
+      margin: 0;
+      font-size: 21px;
       font-weight: 700;
-      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    button {
+    .btn {
       border: none;
-      background: none;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 10px 15px;
       font-size: 15px;
       font-weight: 600;
-      color: var(--blue);
-      padding: 8px 12px;
-      border-radius: 10px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: opacity 0.12s ease, transform 0.1s ease;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
 
-    button:active {
-      opacity: 0.65;
-      transform: scale(0.98);
-    }
-
-    .btn-pill {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border-radius: 20px;
-      padding: 7px 13px;
-      font-size: 14px;
-    }
-
-    .btn-smart {
-      background: linear-gradient(135deg, #007AFF, #5856D6);
-      color: #FFFFFF;
-      border-radius: 20px;
-      padding: 7px 14px;
-      font-size: 14px;
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
     }
 
     .btn-primary {
-      background: var(--blue);
-      color: #FFFFFF;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 16px;
-      width: 100%;
+      background: var(--accent);
+      color: #fff;
     }
 
     .btn-secondary {
-      background: #E5E5EA;
+      background: var(--card-secondary);
       color: var(--text);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 16px;
-      width: 100%;
     }
 
     .btn-danger {
-      background: var(--red-soft);
-      color: var(--red);
-      padding: 11px 16px;
-      border-radius: 12px;
-      width: 100%;
+      background: rgba(255, 59, 48, 0.14);
+      color: var(--danger);
     }
 
-    main {
-      max-width: 900px;
+    .btn-icon {
+      padding: 8px 12px;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 920px;
       margin: 0 auto;
       padding: 20px;
     }
 
-    .hero-title {
-      font-size: 28px;
-      font-weight: 800;
-      margin: 0 0 6px 0;
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 22px 4px 10px;
     }
 
-    .hero-sub {
-      color: var(--secondary);
-      margin: 0 0 22px 0;
-      font-size: 15px;
-    }
-
-    /* 1. Griglia Profili Famiglia */
-    .profiles-grid {
+    .grid-profiles {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 16px;
+      margin-top: 12px;
     }
 
     .profile-card {
@@ -175,7 +157,8 @@
       border-radius: var(--radius);
       padding: 24px 16px;
       text-align: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
       position: relative;
       cursor: pointer;
     }
@@ -184,13 +167,13 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      margin: 0 auto 12px auto;
+      margin: 0 auto 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 30px;
-      font-weight: 700;
-      color: #FFFFFF;
+      font-weight: 800;
+      color: #fff;
     }
 
     .profile-name {
@@ -199,448 +182,205 @@
       margin-bottom: 4px;
     }
 
-    .profile-count {
-      font-size: 14px;
-      color: var(--secondary);
-    }
-
-    .delete-mini {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      border-radius: 50%;
-      color: var(--secondary);
-      background: var(--bg);
+    .profile-sub {
       font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    /* 2. Cartelle / Fasi di Allenamento */
-    .folders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-    }
-
-    .folder-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-      cursor: pointer;
-      border-left: 5px solid var(--blue);
-    }
-
-    .folder-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .folder-icon {
-      font-size: 28px;
-      line-height: 1;
-    }
-
-    .folder-title {
-      font-size: 18px;
+    .role-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
-      margin: 6px 0 4px 0;
-    }
-
-    .folder-meta {
-      font-size: 13px;
-      color: var(--secondary);
-    }
-
-    /* 3. Mini-Calendario Settimanale (Lunedì - Domenica) */
-    .week-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .day-pill {
-      background: var(--card);
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .day-pill.active {
-      border-color: var(--blue);
-      background: var(--blue-soft);
-    }
-
-    .day-pill-short {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--secondary);
-    }
-
-    .day-pill.active .day-pill-short {
-      color: var(--blue);
-    }
-
-    .day-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--border);
-    }
-
-    .day-pill.has-workout .day-dot {
-      background: var(--green);
-    }
-
-    .week-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .day-row {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 15px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      cursor: pointer;
-    }
-
-    .day-row-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .day-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .day-row.assigned .day-badge {
-      background: var(--blue);
-      color: #FFFFFF;
-    }
-
-    .day-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .day-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--secondary);
-    }
-
-    .day-workout-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .day-rest-label {
-      font-size: 15px;
-      color: var(--secondary);
-      font-style: italic;
-      margin-top: 2px;
-    }
-
-    /* Card Esercizi e Campi Input */
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--secondary);
-      margin: 22px 0 8px 4px;
-      letter-spacing: 0.4px;
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
     }
 
     .card {
       background: var(--card);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-      margin-bottom: 14px;
-    }
-
-    .exercise-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-      margin-bottom: 14px;
-    }
-
-    .exercise-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .exercise-title-input {
-      font-size: 17px;
-      font-weight: 700;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      padding: 6px 8px;
-      border-radius: 8px;
-      width: 100%;
-    }
-
-    .exercise-title-input:focus {
-      outline: none;
-      background: var(--bg);
-      border-color: var(--blue);
-    }
-
-    /* Griglia 3 Campi: Serie | Ripetizioni | Peso (kg) */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .metric-box {
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      border: 1px solid transparent;
-    }
-
-    .metric-box:focus-within {
-      border-color: var(--blue);
-      background: #FFFFFF;
-    }
-
-    .metric-box label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--secondary);
-      letter-spacing: 0.3px;
-    }
-
-    .metric-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .metric-input-wrap input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      padding: 2px 0;
-      min-width: 0;
-    }
-
-    .metric-input-wrap input:focus {
-      outline: none;
-    }
-
-    .unit-tag {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--secondary);
-      flex-shrink: 0;
-    }
-
-    .exercise-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-video {
-      background: var(--blue-soft);
-      color: var(--blue);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Campi generici */
-    .field-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .field-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-row label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--secondary);
-    }
-
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%;
-      padding: 12px 14px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 16px;
-      background: #FAFAFC;
-      color: var(--text);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--blue);
-      background: #FFFFFF;
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    /* Video Player Reale */
-    .video-box {
-      background: #111113;
-      border-radius: 14px;
-      overflow: hidden;
       margin-bottom: 14px;
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #AEAEB2;
-      text-align: center;
-      padding: 16px;
     }
 
-    .video-box video {
-      width: 100%;
-      max-height: 360px;
-      display: block;
-      background: #000;
-    }
-
-    .video-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    /* Timer Recupero */
-    .timer-card {
+    .list-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      cursor: pointer;
+    }
+
+    .item-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .item-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .badge-video {
+      background: rgba(0, 122, 255, 0.14);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .weight-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding-right: 14px;
+    }
+
+    .weight-input-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .weight-input-box input {
+      border: none;
+      background: transparent;
+      padding-right: 6px;
+    }
+
+    .weight-unit {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 15px;
+      user-select: none;
+    }
+
+    .video-box {
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 380px;
+      display: block;
+      background: #000;
+    }
+
+    .video-empty {
+      color: #a1a1aa;
+      text-align: center;
+      padding: 36px 20px;
+      font-size: 15px;
+    }
+
+    .btn-row {
+      display: flex;
       flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-row > * {
+      flex: 1 1 160px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
     }
 
     .timer-display {
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: var(--blue);
+      color: var(--accent);
     }
 
-    .timer-buttons {
-      display: flex;
-      gap: 8px;
-    }
-
-    .timer-buttons button {
-      background: var(--bg);
-      padding: 9px 13px;
-    }
-
-    /* Modali */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.45);
-      z-index: 50;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
+      padding: 20px;
+      z-index: 100;
     }
 
     .modal {
       background: var(--card);
       border-radius: 20px;
+      padding: 22px;
       width: 100%;
-      max-width: 500px;
+      max-width: 440px;
+      border: 1px solid var(--border);
       max-height: 90vh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
     }
 
-    .modal h2 {
-      margin: 0 0 14px 0;
-      font-size: 20px;
-    }
-
-    .colors-row {
+    .color-dots {
       display: flex;
       gap: 12px;
-      margin: 6px 0 12px 0;
+      margin: 10px 0 18px;
       flex-wrap: wrap;
     }
 
@@ -648,1221 +388,215 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      border: 3px solid transparent;
       cursor: pointer;
+      border: 3px solid transparent;
     }
 
     .color-dot.selected {
       border-color: var(--text);
-      transform: scale(1.08);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .smart-hint {
-      background: var(--blue-soft);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.4;
-      margin-bottom: 12px;
-    }
-
-    .preview-list {
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
-      max-height: 190px;
-      overflow-y: auto;
-      font-size: 13px;
-    }
-
-    .preview-item {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .preview-item:last-child {
-      border-bottom: none;
+      transform: scale(1.1);
     }
 
     .empty-state {
       text-align: center;
       padding: 40px 20px;
-      color: var(--secondary);
+      color: var(--text-secondary);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .auth-wrapper {
+      max-width: 420px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-secondary);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
       background: var(--card);
-      border-radius: var(--radius);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
 
-    .order-btns {
-      display: flex;
-      gap: 4px;
+    .error-banner {
+      background: rgba(255, 59, 48, 0.14);
+      color: var(--danger);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-weight: 600;
     }
 
-    .order-btns button {
-      padding: 4px 8px;
-      background: var(--bg);
+    .day-pill {
+      display: inline-block;
+      background: rgba(52, 199, 89, 0.15);
+      color: var(--success);
       font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin-bottom: 6px;
     }
 
-    @media (max-width: 600px) {
-      .week-strip { gap: 4px; }
-      .day-pill { padding: 8px 2px; }
-      .video-actions { grid-template-columns: 1fr; }
-    }
+    /* Animazioni SVG degli esercizi */
+    .anim-card { text-align: center; padding: 12px; }
+    .fig { stroke: #0a84ff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .bar { stroke: #ff9500; stroke-width: 6; stroke-linecap: round; }
+    .floor { stroke: #6e6e73; stroke-width: 3; stroke-dasharray: 6 6; }
+    @keyframes squatMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(26px); } }
+    @keyframes pressMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-26px); } }
+    @keyframes pushupMove { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
+    @keyframes curlMove { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-75deg); } }
+    @keyframes pulseCore { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    .anim-squat { animation: squatMove 2.2s ease-in-out infinite; }
+    .anim-press { animation: pressMove 2s ease-in-out infinite; }
+    .anim-pushup { transform-origin: 185px 115px; animation: pushupMove 2.2s ease-in-out infinite; }
+    .anim-curl { transform-origin: 115px 78px; animation: curlMove 1.8s ease-in-out infinite; }
+    .anim-plank { animation: pulseCore 1.8s ease-in-out infinite; }
   </style>
 </head>
 <body>
-
-  <!-- Barra di Navigazione -->
-  <header>
-    <div class="nav-left" id="navLeft"></div>
-    <div class="nav-title" id="navTitle">John's Strenght</div>
-    <div class="nav-right" id="navRight"></div>
-  </header>
-
-  <!-- Contenitore Principale Dinamico -->
-  <main id="appContainer"></main>
-
-  <!-- MODAL 1: Nuovo Profilo Famiglia -->
-  <div class="modal-backdrop" id="modalProfilo">
-    <div class="modal">
-      <h2>Nuovo Profilo Famiglia</h2>
-      <div class="field-row">
-        <label>Nome familiare</label>
-        <input type="text" id="inputNomeProfilo" placeholder="Es. Marco, Giulia, Papà..." />
-      </div>
-      <div class="field-row">
-        <label>Colore profilo</label>
-        <div class="colors-row" id="colorPickerProfilo"></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="chiudiModal('modalProfilo')">Annulla</button>
-        <button class="btn-primary" onclick="salvaNuovoProfilo()">Salva Profilo</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Nuova Cartella / Fase di Allenamento -->
-  <div class="modal-backdrop" id="modalFase">
-    <div class="modal">
-      <h2>Nuova Cartella / Fase</h2>
-      <div class="field-row">
-        <label>Nome della fase di allenamento</label>
-        <input type="text" id="inputNomeFase" placeholder="Es. Fase Bodybuilding, Strongman, Forza..." />
-      </div>
-      <div class="field-row">
-        <label>Descrizione breve (opzionale)</label>
-        <input type="text" id="inputDescFase" placeholder="Es. Mesociclo ipertrofia 8 settimane" />
-      </div>
-      <div class="field-row">
-        <label>Colore cartella</label>
-        <div class="colors-row" id="colorPickerFase"></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="chiudiModal('modalFase')">Annulla</button>
-        <button class="btn-primary" onclick="salvaNuovaFase()">Crea Cartella</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Importazione Smart Potenziata -->
-  <div class="modal-backdrop" id="modalSmart">
-    <div class="modal">
-      <h2>⚡ Importazione Smart Scheda</h2>
-      <div class="smart-hint">
-        Incolla una lista di esercizi in testo libero: l'algoritmo separa automaticamente <strong>nome</strong>, <strong>serie</strong>, <strong>ripetizioni</strong> e <strong>peso (kg)</strong>.
-      </div>
-
-      <div class="field-row">
-        <label>1. Profilo Famiglia</label>
-        <select id="smartProfiloSelect" onchange="aggiornaSelectFasiSmart()"></select>
-      </div>
-
-      <div class="field-row">
-        <label>2. Cartella / Fase di Allenamento</label>
-        <select id="smartFaseSelect"></select>
-      </div>
-
-      <div class="field-row">
-        <label>3. Giorno della Settimana</label>
-        <select id="smartGiornoSelect">
-          <option value="0">Lunedì</option>
-          <option value="1">Martedì</option>
-          <option value="2">Mercoledì</option>
-          <option value="3">Giovedì</option>
-          <option value="4">Venerdì</option>
-          <option value="5">Sabato</option>
-          <option value="6">Domenica</option>
-        </select>
-      </div>
-
-      <div class="field-row">
-        <label>4. Titolo Scheda del Giorno</label>
-        <input type="text" id="smartTitoloScheda" placeholder="Es. Upper Body / Spinta" />
-      </div>
-
-      <div class="field-row">
-        <label>5. Incolla qui gli esercizi</label>
-        <textarea id="smartTestoInput" oninput="aggiornaAnteprimaSmart()" placeholder="Esempio:
-Panca piana bilanciere 4x8 75kg rec 90
-Squat 4x10 90 kg
-Trazioni alla sbarra 3x8
-Curl manubri 3x12 14kg
-Plank 3x60 sec"></textarea>
-      </div>
-
-      <div id="smartPreviewContainer"></div>
-
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="chiudiModal('modalSmart')">Annulla</button>
-        <button class="btn-primary" onclick="importaSchedaSmart()">Importa Scheda</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Input nascosti per registrazione/caricamento video reali -->
-  <input type="file" id="cameraVideoInput" accept="video/*" capture="environment" style="display:none" />
-  <input type="file" id="galleryVideoInput" accept="video/*" style="display:none" />
+  <div id="app"></div>
 
   <script>
-    /* ==========================================================================
-       1. COSTANTI E DATABASE LOCALE (IndexedDB per dati + video reali)
-       ========================================================================== */
-    const DB_NAME = "JohnsStrenghtDB_v2";
-    const DB_VERSION = 1;
-    let db = null;
+    // Configurazione Cloud Supabase
+    const SUPABASE_URL = "https://eaaikkyepvruddkfnbsp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_LRgRC3HxBDQ6Kql8Z4eoyg_COg0y3_e";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const GIORNI_SETTIMANA = [
-      { idx: 0, nome: "Lunedì", corto: "Lun" },
-      { idx: 1, nome: "Martedì", corto: "Mar" },
-      { idx: 2, nome: "Mercoledì", corto: "Mer" },
-      { idx: 3, nome: "Giovedì", corto: "Gio" },
-      { idx: 4, nome: "Venerdì", corto: "Ven" },
-      { idx: 5, nome: "Sabato", corto: "Sab" },
-      { idx: 6, nome: "Domenica", corto: "Dom" }
+    // Icona Schermata Home iOS/iPadOS
+    (function generateAppIcon() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#007aff");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(156, 240, 200, 32);
+      ctx.beginPath();
+      ctx.roundRect(118, 175, 38, 162, 12);
+      ctx.roundRect(80, 202, 30, 108, 10);
+      ctx.roundRect(356, 175, 38, 162, 12);
+      ctx.roundRect(402, 202, 30, 108, 10);
+      ctx.fill();
+      const link = document.getElementById("apple-touch-icon");
+      if (link) link.href = canvas.toDataURL("image/png");
+    })();
+
+    const EXERCISE_DB = [
+      { name: "Panca Piana Bilanciere", keywords: ["panca", "panca piana", "bench", "chest press", "petto"], usesWeight: true, defaultRest: "90 sec", animType: "bench", tips: "Scapole addotte e abbassate, piedi ben piantati a terra, scendi fino a sfiorare il petto." },
+      { name: "Piegamenti sulle braccia (Push-up)", keywords: ["piegamenti", "flessioni", "push up", "pushup", "push-up"], usesWeight: false, defaultRest: "60 sec", animType: "pushup", tips: "Corpo in linea come una tavola, gomiti a circa 45° rispetto al busto, addome contratto." },
+      { name: "Squat", keywords: ["squat", "accosciata", "back squat", "front squat", "gambe"], usesWeight: true, defaultRest: "90 sec", animType: "squat", tips: "Talloni ben appoggiati, ginocchia in linea con le punte dei piedi, schiena neutra." },
+      { name: "Affondi", keywords: ["affondi", "affondo", "lunge", "lunges", "bulgari"], usesWeight: true, defaultRest: "60 sec", animType: "squat", tips: "Passo ampio, busto eretto, scendi fino a formare due angoli di 90° con le ginocchia." },
+      { name: "Stacco da Terra (Deadlift)", keywords: ["stacco", "stacchi", "deadlift", "rumeno", "rdl"], usesWeight: true, defaultRest: "120 sec", animType: "squat", tips: "Bilanciere vicino alle tibie, schiena piatta, spingi con i talloni attivando glutei e femorali." },
+      { name: "Trazioni alla Sbarra (Pull-up)", keywords: ["trazioni", "trazione", "pull up", "pullup", "chin up", "sbarra"], usesWeight: false, defaultRest: "90 sec", animType: "press", tips: "Parti a braccia distese, porta il petto verso la sbarra senza slanciare le gambe." },
+      { name: "Lat Machine", keywords: ["lat", "lat machine", "pulldown", "dorsali"], usesWeight: true, defaultRest: "75 sec", animType: "press", tips: "Tira la sbarra verso la parte alta del petto guidando il movimento con i gomiti." },
+      { name: "Rematore con Manubrio / Bilanciere", keywords: ["rematore", "row", "pulley", "dorso"], usesWeight: true, defaultRest: "75 sec", animType: "curl", tips: "Busto inclinato a 45°, schiena dritta, porta il peso verso l'ombelico stringendo le scapole." },
+      { name: "Military Press / Lento Avanti", keywords: ["military", "lento avanti", "spalle", "shoulder press", "alzate"], usesWeight: true, defaultRest: "90 sec", animType: "press", tips: "Addome e glutei contratti per non inarcare la zona lombare, spingi sopra la testa." },
+      { name: "Curl Bicipiti", keywords: ["curl", "bicipiti", "bicipite", "hammer", "martello"], usesWeight: true, defaultRest: "60 sec", animType: "curl", tips: "Gomiti fermi lungo i fianchi, sali controllato senza dondolare con la schiena." },
+      { name: "French Press / Pushdown Tricipiti", keywords: ["tricipiti", "tricipite", "french press", "pushdown", "dip"], usesWeight: true, defaultRest: "60 sec", animType: "curl", tips: "Tieni i gomiti stretti e fermi, estendi completamente l'avambraccio." },
+      { name: "Plank Addominale", keywords: ["plank", "isometria", "core"], usesWeight: false, defaultRest: "45 sec", animType: "plank", tips: "Gomiti sotto le spalle, bacino in retroversione, respira lentamente senza cedere con i fianchi." },
+      { name: "Crunch / Addominali", keywords: ["crunch", "addominali", "addome", "sit up", "situp"], usesWeight: false, defaultRest: "45 sec", animType: "plank", tips: "Solleva solo le spalle da terra contraendo l'addome, senza tirare il collo con le mani." }
     ];
 
-    const COLORI = ["#007AFF", "#34C759", "#FF2D55", "#FF9500", "#AF52DE", "#5856D6"];
+    const WEIGHT_HINTS = ["bilanciere", "manubri", "manubrio", "kettlebell", "macchina", "machine", "cavi", "cavo", "leg press", "leg extension", "leg curl", "calf", "polpacci", "croci"];
+    const DAYS_OF_WEEK = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica", "Altro"];
+    const COLORS = ["#007aff", "#34c759", "#ff2d55", "#ff9500", "#af52de", "#5ac8fa"];
 
-    function apriDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains("appData")) {
-            database.createObjectStore("appData", { keyPath: "id" });
-          }
-          if (!database.objectStoreNames.contains("videos")) {
-            database.createObjectStore("videos", { keyPath: "id" });
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e.target.error);
-      });
+    function findExerciseProfile(rawName) {
+      const lower = String(rawName || "").toLowerCase();
+      for (const item of EXERCISE_DB) {
+        if (item.keywords.some((kw) => lower.includes(kw))) return item;
+      }
+      const hasWeightHint = WEIGHT_HINTS.some((w) => lower.includes(w));
+      const formatted = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : "Esercizio";
+      return { name: formatted, usesWeight: hasWeightHint, defaultRest: "60 sec", animType: "press", tips: "" };
     }
 
-    function caricaDatiDB() {
-      return new Promise((resolve) => {
-        const tx = db.transaction("appData", "readonly");
-        const req = tx.objectStore("appData").get("main");
-        req.onsuccess = () => resolve(req.result ? req.result.profili : null);
-        req.onerror = () => resolve(null);
-      });
+    function getExerciseAnimationSVG(animType) {
+      const animations = {
+        squat: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="125" x2="210" y2="125" class="floor"/><g class="anim-squat"><circle cx="120" cy="30" r="11" class="fig"/><line x1="80" y1="46" x2="160" y2="46" class="bar"/><line x1="120" y1="41" x2="120" y2="82" class="fig"/><polyline points="120,82 95,102 105,123" class="fig"/><polyline points="120,82 145,102 135,123" class="fig"/></g></svg>`,
+        bench: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="50" y1="112" x2="190" y2="112" class="floor"/><rect x="65" y="92" width="100" height="10" rx="4" fill="#6e6e73"/><circle cx="75" cy="80" r="10" class="fig"/><line x1="85" y1="85" x2="155" y2="85" class="fig"/><g class="anim-press"><line x1="95" y1="58" x2="135" y2="58" class="bar"/><line x1="115" y1="85" x2="115" y2="58" class="fig"/></g></svg>`,
+        press: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="40" y1="128" x2="200" y2="128" class="floor"/><circle cx="120" cy="46" r="10" class="fig"/><line x1="120" y1="56" x2="120" y2="94" class="fig"/><line x1="120" y1="94" x2="108" y2="126" class="fig"/><line x1="120" y1="94" x2="132" y2="126" class="fig"/><g class="anim-press"><line x1="82" y1="54" x2="158" y2="54" class="bar"/><polyline points="95,54 95,66 120,66 145,66 145,54" class="fig"/></g></svg>`,
+        pushup: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="118" x2="210" y2="118" class="floor"/><g class="anim-pushup"><circle cx="68" cy="74" r="10" class="fig"/><line x1="78" y1="80" x2="185" y2="114" class="fig"/><line x1="92" y1="85" x2="92" y2="116" class="fig"/></g></svg>`,
+        curl: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="40" y1="128" x2="200" y2="128" class="floor"/><circle cx="115" cy="30" r="10" class="fig"/><line x1="115" y1="40" x2="115" y2="88" class="fig"/><line x1="115" y1="88" x2="105" y2="126" class="fig"/><line x1="115" y1="88" x2="125" y2="126" class="fig"/><line x1="115" y1="48" x2="115" y2="78" class="fig"/><g class="anim-curl"><line x1="115" y1="78" x2="148" y2="78" class="fig"/><circle cx="152" cy="78" r="6" fill="#ff9500"/></g></svg>`,
+        plank: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="116" x2="210" y2="116" class="floor"/><circle cx="62" cy="80" r="10" class="fig"/><line x1="72" y1="86" x2="188" y2="112" class="fig"/><polyline points="84,89 84,113 104,113" class="fig"/><ellipse cx="130" cy="99" rx="22" ry="6" fill="rgba(52,199,89,0.35)" class="anim-plank"/></svg>`
+      };
+      return animations[animType] || animations.press;
     }
 
-    function salvaDatiDB() {
-      if (!db) return;
-      const tx = db.transaction("appData", "readwrite");
-      tx.objectStore("appData").put({ id: "main", profili: state.profili });
-    }
-
-    function salvaVideoDB(blob) {
-      return new Promise((resolve, reject) => {
-        const videoId = "vid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-        const tx = db.transaction("videos", "readwrite");
-        const req = tx.objectStore("videos").put({ id: videoId, blob: blob });
-        req.onsuccess = () => resolve(videoId);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function leggiVideoDB(videoId) {
-      return new Promise((resolve) => {
-        if (!videoId) return resolve(null);
-        const tx = db.transaction("videos", "readonly");
-        const req = tx.objectStore("videos").get(videoId);
-        req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-        req.onerror = () => resolve(null);
-      });
-    }
-
-    function eliminaVideoDB(videoId) {
-      if (!videoId || !db) return;
-      const tx = db.transaction("videos", "readwrite");
-      tx.objectStore("videos").delete(videoId);
-    }
-
-    /* ==========================================================================
-       2. STATO APPLICAZIONE E STRUTTURA GERARCHICA
-       Profilo -> Cartella/Fase -> Mini-Calendario (Lun-Dom) -> Scheda Giornaliera -> Esercizi
-       ========================================================================== */
-    const state = {
-      view: "home", // home | profilo | fase | giorno | esercizio
-      profiloId: null,
-      faseId: null,
-      giornoIdx: 0,
-      esercizioId: null,
-      profili: []
+    let state = {
+      loading: true,
+      session: null,
+      myProfile: null,
+      authMode: "login",
+      authError: "",
+      profiles: [],
+      phases: [],
+      workouts: [],
+      exercises: [],
+      view: "profiles", // profiles | phases | workouts | workoutDetail | exerciseDetail
+      profileId: null,
+      phaseId: null,
+      workoutId: null,
+      exerciseId: null,
+      modal: null,
+      selectedColor: COLORS[0],
+      uploadingVideo: false,
+      timerSeconds: 60,
+      timerRunning: false,
+      timerInterval: null
     };
 
-    let coloreSceltoProfilo = COLORI[0];
-    let coloreSceltoFase = COLORI[0];
-    let currentVideoObjectURL = null;
-
-    // Timer recupero per dettaglio esercizio
-    let timerInterval = null;
-    let timerSecondsLeft = 60;
-    let timerRunning = false;
-
-    function uid() {
-      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    let saveTimers = {};
+    function debounceSave(key, fn) {
+      clearTimeout(saveTimers[key]);
+      saveTimers[key] = setTimeout(fn, 500);
     }
 
-    function creaSettimanaVuota() {
-      // Mappa 0..6 (Lunedì..Domenica) -> null oppure oggetto scheda { titolo, esercizi: [] }
-      return { 0: null, 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function datiIniziali() {
-      const settimanaEsempio = creaSettimanaVuota();
-      settimanaEsempio[0] = {
-        titolo: "Spinta & Petto",
-        esercizi: [
-          { id: uid(), nome: "Panca Piana Bilanciere", serie: "4", ripetizioni: "8", peso: "60", recupero: "90 sec", note: "", videoId: null },
-          { id: uid(), nome: "Military Press Manubri", serie: "3", ripetizioni: "10", peso: "16", recupero: "75 sec", note: "", videoId: null },
-          { id: uid(), nome: "Piegamenti sulle braccia", serie: "3", ripetizioni: "15", peso: "", recupero: "60 sec", note: "", videoId: null }
-        ]
-      };
-      settimanaEsempio[2] = {
-        titolo: "Gambe & Core",
-        esercizi: [
-          { id: uid(), nome: "Squat Bilanciere", serie: "4", ripetizioni: "8", peso: "80", recupero: "120 sec", note: "", videoId: null },
-          { id: uid(), nome: "Plank Addominale", serie: "3", ripetizioni: "60 sec", peso: "", recupero: "45 sec", note: "", videoId: null }
-        ]
-      };
-
-      return [
-        {
-          id: uid(),
-          nome: "Io",
-          colore: "#007AFF",
-          fasi: [
-            {
-              id: uid(),
-              nome: "Fase Bodybuilding",
-              descrizione: "Ipertrofia e controllo muscolare",
-              colore: "#007AFF",
-              settimana: settimanaEsempio
-            },
-            {
-              id: uid(),
-              nome: "Fase Strongman / Forza",
-              descrizione: "Carichi pesanti e multiarticolari",
-              colore: "#FF9500",
-              settimana: creaSettimanaVuota()
-            }
-          ]
-        },
-        { id: uid(), nome: "Mamma", colore: "#FF2D55", fasi: [] },
-        { id: uid(), nome: "Papà", colore: "#34C759", fasi: [] }
-      ];
-    }
-
-    // Helper recupero elementi selezionati
-    function getProfilo() {
-      return state.profili.find(p => p.id === state.profiloId);
-    }
-    function getFase() {
-      const p = getProfilo();
-      return p ? p.fasi.find(f => f.id === state.faseId) : null;
-    }
-    function getSchedaGiorno() {
-      const f = getFase();
-      return f ? f.settimana[state.giornoIdx] : null;
-    }
-    function getEsercizio() {
-      const s = getSchedaGiorno();
-      return s ? s.esercizi.find(e => e.id === state.esercizioId) : null;
-    }
-
-    /* ==========================================================================
-       3. NAVIGAZIONE TRA LE SCHERMATE
-       ========================================================================== */
-    function vaiA(view, params = {}) {
-      fermaTimer();
-      if (currentVideoObjectURL) {
-        URL.revokeObjectURL(currentVideoObjectURL);
-        currentVideoObjectURL = null;
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
       }
-      state.view = view;
-      if (params.profiloId !== undefined) state.profiloId = params.profiloId;
-      if (params.faseId !== undefined) state.faseId = params.faseId;
-      if (params.giornoIdx !== undefined) state.giornoIdx = params.giornoIdx;
-      if (params.esercizioId !== undefined) state.esercizioId = params.esercizioId;
-      render();
-      window.scrollTo(0, 0);
+      state.timerRunning = false;
     }
 
-    /* ==========================================================================
-       4. RENDERING INTERFACCIA UTENTE
-       ========================================================================== */
-    async function render() {
-      const navLeft = document.getElementById("navLeft");
-      const navTitle = document.getElementById("navTitle");
-      const navRight = document.getElementById("navRight");
-      const main = document.getElementById("appContainer");
-
-      // --- SCHERMATA 1: PROFILI FAMIGLIA ---
-      if (state.view === "home") {
-        navLeft.innerHTML = `<button class="btn-smart" onclick="apriModalSmart()">⚡ Smart</button>`;
-        navTitle.textContent = "John's Strenght";
-        navRight.innerHTML = `<button class="btn-pill" onclick="apriModalProfilo()">+ Profilo</button>`;
-
-        const cardsHTML = state.profili.map(p => `
-          <div class="profile-card" onclick="vaiA('profilo', { profiloId: '${p.id}' })">
-            <button class="delete-mini" title="Elimina profilo" onclick="event.stopPropagation(); eliminaProfilo('${p.id}')">✕</button>
-            <div class="avatar" style="background:${p.colore}">${escapeHTML(p.nome.charAt(0).toUpperCase())}</div>
-            <div class="profile-name">${escapeHTML(p.nome)}</div>
-            <div class="profile-count">${p.fasi.length} ${p.fasi.length === 1 ? "fase" : "fasi"}</div>
-          </div>
-        `).join("");
-
-        main.innerHTML = `
-          <h1 class="hero-title">Chi si allena oggi?</h1>
-          <p class="hero-sub">Seleziona un membro della famiglia per gestire le sue fasi di allenamento.</p>
-          <div class="profiles-grid">${cardsHTML}</div>
-        `;
-      }
-
-      // --- SCHERMATA 2: CARTELLE / FASI DI ALLENAMENTO ---
-      else if (state.view === "profilo") {
-        const profilo = getProfilo();
-        if (!profilo) return vaiA("home");
-
-        navLeft.innerHTML = `<button onclick="vaiA('home')">‹ Famiglia</button>`;
-        navTitle.textContent = profilo.nome;
-        navRight.innerHTML = `
-          <button class="btn-smart" onclick="apriModalSmart('${profilo.id}')">⚡ Smart</button>
-          <button class="btn-pill" onclick="apriModalFase()">+ Fase</button>
-        `;
-
-        if (profilo.fasi.length === 0) {
-          main.innerHTML = `
-            <h1 class="hero-title">Fasi di ${escapeHTML(profilo.nome)}</h1>
-            <p class="hero-sub">Organizza gli allenamenti in cartelle (es. Bodybuilding, Forza, Strongman).</p>
-            <div class="empty-state">
-              <h3>Nessuna fase creata</h3>
-              <p>Tocca <strong>+ Fase</strong> in alto a destra per creare la prima cartella di allenamento.</p>
-            </div>
-          `;
-        } else {
-          const fasiHTML = profilo.fasi.map(f => {
-            const giorniAttivi = Object.values(f.settimana).filter(g => g !== null).length;
-            return `
-              <div class="folder-card" style="border-left-color:${f.colore}" onclick="vaiA('fase', { faseId: '${f.id}' })">
-                <div class="folder-header">
-                  <span class="folder-icon">📁</span>
-                  <button style="color:var(--red); padding:4px 8px; font-size:13px;" onclick="event.stopPropagation(); eliminaFase('${f.id}')">Elimina</button>
-                </div>
-                <div>
-                  <div class="folder-title">${escapeHTML(f.nome)}</div>
-                  ${f.descrizione ? `<div class="folder-meta" style="margin-bottom:4px;">${escapeHTML(f.descrizione)}</div>` : ""}
-                  <div class="folder-meta">📅 ${giorniAttivi} ${giorniAttivi === 1 ? "giorno programmato" : "giorni programmati"} su 7</div>
-                </div>
-              </div>
-            `;
-          }).join("");
-
-          main.innerHTML = `
-            <h1 class="hero-title">Fasi di ${escapeHTML(profilo.nome)}</h1>
-            <p class="hero-sub">Scegli una cartella per aprire il calendario settimanale.</p>
-            <div class="folders-grid">${fasiHTML}</div>
-          `;
-        }
-      }
-
-      // --- SCHERMATA 3: MINI-CALENDARIO SETTIMANALE (LUNEDÌ - DOMENICA) ---
-      else if (state.view === "fase") {
-        const profilo = getProfilo();
-        const fase = getFase();
-        if (!profilo || !fase) return vaiA("home");
-
-        navLeft.innerHTML = `<button onclick="vaiA('profilo')">‹ ${escapeHTML(profilo.nome)}</button>`;
-        navTitle.textContent = fase.nome;
-        navRight.innerHTML = `<button class="btn-smart" onclick="apriModalSmart('${profilo.id}', '${fase.id}')">⚡ Smart</button>`;
-
-        // Barra rapida 7 giorni
-        const stripHTML = GIORNI_SETTIMANA.map(g => {
-          const scheda = fase.settimana[g.idx];
-          return `
-            <div class="day-pill ${scheda ? "has-workout" : ""}" onclick="apriGiorno(${g.idx})">
-              <span class="day-pill-short">${g.corto}</span>
-              <span class="day-dot"></span>
-            </div>
-          `;
-        }).join("");
-
-        // Elenco dettagliato Lunedì -> Domenica
-        const daysListHTML = GIORNI_SETTIMANA.map(g => {
-          const scheda = fase.settimana[g.idx];
-          if (scheda) {
-            return `
-              <div class="day-row assigned" onclick="apriGiorno(${g.idx})">
-                <div class="day-row-left">
-                  <div class="day-badge">${g.corto}</div>
-                  <div class="day-info">
-                    <div class="day-name">${g.nome}</div>
-                    <div class="day-workout-title">${escapeHTML(scheda.titolo)}</div>
-                    <div class="day-name" style="margin-top:2px;">🏋️ ${scheda.esercizi.length} ${scheda.esercizi.length === 1 ? "esercizio" : "esercizi"}</div>
-                  </div>
-                </div>
-                <button style="color:var(--red); font-size:13px;" onclick="event.stopPropagation(); svuotaGiorno(${g.idx})">Rimuovi</button>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="day-row" onclick="apriGiorno(${g.idx})">
-                <div class="day-row-left">
-                  <div class="day-badge">${g.corto}</div>
-                  <div class="day-info">
-                    <div class="day-name">${g.nome}</div>
-                    <div class="day-rest-label">Nessuna scheda — tocca per aggiungere</div>
-                  </div>
-                </div>
-                <span style="color:var(--blue); font-weight:700; font-size:18px;">+</span>
-              </div>
-            `;
-          }
-        }).join("");
-
-        main.innerHTML = `
-          <div class="section-label">Panoramica Settimanale</div>
-          <div class="week-strip">${stripHTML}</div>
-          <div class="section-label">Programmazione Lunedì – Domenica</div>
-          <div class="week-list">${daysListHTML}</div>
-        `;
-      }
-
-      // --- SCHERMATA 4: SCHEDA GIORNALIERA + ESERCIZI (SERIE, RIPETIZIONI, PESO KG) ---
-      else if (state.view === "giorno") {
-        const fase = getFase();
-        const scheda = getSchedaGiorno();
-        const giornoObj = GIORNI_SETTIMANA[state.giornoIdx];
-        if (!fase || !scheda || !giornoObj) return vaiA("fase");
-
-        navLeft.innerHTML = `<button onclick="vaiA('fase')">‹ Settimana</button>`;
-        navTitle.textContent = giornoObj.nome;
-        navRight.innerHTML = `<button class="btn-pill" onclick="aggiungiEsercizio()">+ Esercizio</button>`;
-
-        let eserciziHTML = "";
-        if (scheda.esercizi.length === 0) {
-          eserciziHTML = `
-            <div class="empty-state">
-              <p>Nessun esercizio in questa giornata.<br>Tocca <strong>+ Esercizio</strong> in alto a destra oppure usa <strong>⚡ Smart</strong>.</p>
-            </div>
-          `;
-        } else {
-          eserciziHTML = scheda.esercizi.map((es, idx) => `
-            <div class="exercise-card">
-              <div class="exercise-top">
-                <input
-                  type="text"
-                  class="exercise-title-input"
-                  value="${escapeAttr(es.nome)}"
-                  placeholder="Nome esercizio"
-                  oninput="aggiornaEsercizio('${es.id}', 'nome', this.value)"
-                />
-                <div class="order-btns">
-                  <button onclick="spostaEsercizio(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>▲</button>
-                  <button onclick="spostaEsercizio(${idx}, 1)" ${idx === scheda.esercizi.length - 1 ? "disabled" : ""}>▼</button>
-                  <button style="color:var(--red)" onclick="eliminaEsercizio('${es.id}')">✕</button>
-                </div>
-              </div>
-
-              <!-- Tre campi distinti: Serie | Ripetizioni | Peso (kg) -->
-              <div class="metrics-grid">
-                <div class="metric-box">
-                  <label>Serie</label>
-                  <div class="metric-input-wrap">
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      placeholder="4"
-                      value="${escapeAttr(es.serie)}"
-                      oninput="aggiornaEsercizio('${es.id}', 'serie', this.value)"
-                    />
-                  </div>
-                </div>
-
-                <div class="metric-box">
-                  <label>Ripetizioni</label>
-                  <div class="metric-input-wrap">
-                    <input
-                      type="text"
-                      placeholder="10"
-                      value="${escapeAttr(es.ripetizioni)}"
-                      oninput="aggiornaEsercizio('${es.id}', 'ripetizioni', this.value)"
-                    />
-                  </div>
-                </div>
-
-                <div class="metric-box">
-                  <label>Peso / Carico</label>
-                  <div class="metric-input-wrap">
-                    <input
-                      type="text"
-                      inputmode="decimal"
-                      placeholder="—"
-                      value="${escapeAttr(es.peso || "")}"
-                      oninput="aggiornaEsercizio('${es.id}', 'peso', this.value)"
-                    />
-                    <span class="unit-tag">kg</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="exercise-footer">
-                <button style="padding:6px 10px; background:var(--bg); font-size:13px;" onclick="vaiA('esercizio', { esercizioId: '${es.id}' })">
-                  🎬 ${es.videoId ? "Guarda / Modifica Video & Note" : "Aggiungi Video & Note"}
-                </button>
-                ${es.videoId ? `<span class="badge-video">Video salvato</span>` : ""}
-              </div>
-            </div>
-          `).join("");
-        }
-
-        main.innerHTML = `
-          <div class="section-label">Titolo Allenamento (${giornoObj.nome})</div>
-          <div class="card">
-            <input
-              type="text"
-              value="${escapeAttr(scheda.titolo)}"
-              placeholder="Es. Petto e Tricipiti"
-              oninput="aggiornaTitoloGiorno(this.value)"
-            />
-          </div>
-
-          <div class="section-label">Esercizi (${scheda.esercizi.length})</div>
-          ${eserciziHTML}
-        `;
-      }
-
-      // --- SCHERMATA 5: DETTAGLIO SINGOLO ESERCIZIO (VIDEO REALE + NOTE + TIMER) ---
-      else if (state.view === "esercizio") {
-        const es = getEsercizio();
-        if (!es) return vaiA("giorno");
-
-        timerSecondsLeft = parsaSecondi(es.recupero || "60 sec");
-
-        navLeft.innerHTML = `<button onclick="vaiA('giorno')">‹ Scheda</button>`;
-        navTitle.textContent = es.nome;
-        navRight.innerHTML = "";
-
-        main.innerHTML = `
-          <div class="section-label">Video Esecuzione Reale</div>
-          <div class="card">
-            <div class="video-box" id="videoContainer">
-              <div>Caricamento video...</div>
-            </div>
-            <div class="video-actions">
-              <button class="btn-primary" onclick="document.getElementById('cameraVideoInput').click()">🎥 Registra Video</button>
-              <button class="btn-secondary" onclick="document.getElementById('galleryVideoInput').click()">🖼️ Scegli da Foto</button>
-            </div>
-            ${es.videoId ? `<button class="btn-danger" onclick="rimuoviVideoEsercizio()">Rimuovi video</button>` : ""}
-          </div>
-
-          <div class="section-label">Parametri Esercizio</div>
-          <div class="card">
-            <div class="field-row">
-              <label>Nome esercizio</label>
-              <input type="text" value="${escapeAttr(es.nome)}" oninput="aggiornaEsercizio('${es.id}', 'nome', this.value, true)" />
-            </div>
-            <div class="metrics-grid" style="margin-bottom:14px;">
-              <div class="metric-box">
-                <label>Serie</label>
-                <div class="metric-input-wrap">
-                  <input type="text" inputmode="numeric" value="${escapeAttr(es.serie)}" oninput="aggiornaEsercizio('${es.id}', 'serie', this.value)" />
-                </div>
-              </div>
-              <div class="metric-box">
-                <label>Ripetizioni</label>
-                <div class="metric-input-wrap">
-                  <input type="text" value="${escapeAttr(es.ripetizioni)}" oninput="aggiornaEsercizio('${es.id}', 'ripetizioni', this.value)" />
-                </div>
-              </div>
-              <div class="metric-box">
-                <label>Peso / Carico</label>
-                <div class="metric-input-wrap">
-                  <input type="text" inputmode="decimal" placeholder="—" value="${escapeAttr(es.peso || "")}" oninput="aggiornaEsercizio('${es.id}', 'peso', this.value)" />
-                  <span class="unit-tag">kg</span>
-                </div>
-              </div>
-            </div>
-            <div class="field-row">
-              <label>Recupero</label>
-              <input type="text" value="${escapeAttr(es.recupero || "60 sec")}" oninput="aggiornaRecuperoEsercizio('${es.id}', this.value)" />
-            </div>
-          </div>
-
-          <div class="section-label">Timer Recupero</div>
-          <div class="card timer-card">
-            <div>
-              <div style="font-size:12px;color:var(--secondary);font-weight:700;text-transform:uppercase;">Pausa tra le serie</div>
-              <div class="timer-display" id="timerDisplay">${formattaTempo(timerSecondsLeft)}</div>
-            </div>
-            <div class="timer-buttons">
-              <button onclick="avviaPausaTimer()" id="btnTimerToggle">▶ Avvia</button>
-              <button onclick="resetTimer()">↻ Reset</button>
-            </div>
-          </div>
-
-          <div class="section-label">Note Tecniche</div>
-          <div class="card">
-            <textarea placeholder="Appunti sull'esecuzione, assetto o progressione..." oninput="aggiornaEsercizio('${es.id}', 'note', this.value)">${escapeHTML(es.note || "")}</textarea>
-          </div>
-        `;
-
-        // Caricamento video reale da IndexedDB
-        const videoContainer = document.getElementById("videoContainer");
-        if (es.videoId) {
-          const blob = await leggiVideoDB(es.videoId);
-          if (blob) {
-            currentVideoObjectURL = URL.createObjectURL(blob);
-            videoContainer.innerHTML = `<video src="${currentVideoObjectURL}" controls playsinline webkit-playsinline></video>`;
-          } else {
-            videoContainer.innerHTML = `<div>Video non trovato nella memoria locale.</div>`;
-          }
-        } else {
-          videoContainer.innerHTML = `<div>Nessun video inserito.<br><small>Usa "Registra Video" o "Scegli da Foto" per caricare il tuo video reale.</small></div>`;
-        }
-      }
-    }
-
-    /* ==========================================================================
-       5. AZIONI CRUD: PROFILI, CARTELLE/FASI, CALENDARIO SETTIMANALE, ESERCIZI
-       ========================================================================== */
-    function renderColorPicker(containerId, selectedColor, onSelectFnName) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = COLORI.map(c => `
-        <div class="color-dot ${c === selectedColor ? "selected" : ""}" style="background:${c}" onclick="${onSelectFnName}('${c}')"></div>
-      `).join("");
-    }
-
-    function apriModalProfilo() {
-      document.getElementById("inputNomeProfilo").value = "";
-      coloreSceltoProfilo = COLORI[0];
-      renderColorPicker("colorPickerProfilo", coloreSceltoProfilo, "selezionaColoreProfilo");
-      document.getElementById("modalProfilo").classList.add("open");
-    }
-
-    function selezionaColoreProfilo(c) {
-      coloreSceltoProfilo = c;
-      renderColorPicker("colorPickerProfilo", coloreSceltoProfilo, "selezionaColoreProfilo");
-    }
-
-    function salvaNuovoProfilo() {
-      const nome = document.getElementById("inputNomeProfilo").value.trim();
-      if (!nome) return;
-      state.profili.push({ id: uid(), nome, colore: coloreSceltoProfilo, fasi: [] });
-      salvaDatiDB();
-      chiudiModal("modalProfilo");
-      render();
-    }
-
-    function eliminaProfilo(id) {
-      const p = state.profili.find(x => x.id === id);
-      if (!p || !confirm(`Eliminare il profilo di ${p.nome} e tutte le sue fasi?`)) return;
-      p.fasi.forEach(f => {
-        Object.values(f.settimana).forEach(s => {
-          if (s) s.esercizi.forEach(e => eliminaVideoDB(e.videoId));
-        });
-      });
-      state.profili = state.profili.filter(x => x.id !== id);
-      salvaDatiDB();
-      render();
-    }
-
-    function apriModalFase() {
-      document.getElementById("inputNomeFase").value = "";
-      document.getElementById("inputDescFase").value = "";
-      coloreSceltoFase = COLORI[0];
-      renderColorPicker("colorPickerFase", coloreSceltoFase, "selezionaColoreFase");
-      document.getElementById("modalFase").classList.add("open");
-    }
-
-    function selezionaColoreFase(c) {
-      coloreSceltoFase = c;
-      renderColorPicker("colorPickerFase", coloreSceltoFase, "selezionaColoreFase");
-    }
-
-    function salvaNuovaFase() {
-      const nome = document.getElementById("inputNomeFase").value.trim();
-      const descrizione = document.getElementById("inputDescFase").value.trim();
-      if (!nome) return;
-      const p = getProfilo();
-      if (!p) return;
-      p.fasi.push({
-        id: uid(),
-        nome,
-        descrizione,
-        colore: coloreSceltoFase,
-        settimana: creaSettimanaVuota()
-      });
-      salvaDatiDB();
-      chiudiModal("modalFase");
-      render();
-    }
-
-    function eliminaFase(faseId) {
-      const p = getProfilo();
-      const f = p?.fasi.find(x => x.id === faseId);
-      if (!f || !confirm(`Eliminare la cartella "${f.nome}"?`)) return;
-      Object.values(f.settimana).forEach(s => {
-        if (s) s.esercizi.forEach(e => eliminaVideoDB(e.videoId));
-      });
-      p.fasi = p.fasi.filter(x => x.id !== faseId);
-      salvaDatiDB();
-      render();
-    }
-
-    function apriGiorno(giornoIdx) {
-      const fase = getFase();
-      if (!fase) return;
-      // Se il giorno è vuoto, crea automaticamente una scheda pronta da compilare
-      if (!fase.settimana[giornoIdx]) {
-        fase.settimana[giornoIdx] = {
-          titolo: `Allenamento ${GIORNI_SETTIMANA[giornoIdx].nome}`,
-          esercizi: []
-        };
-        salvaDatiDB();
-      }
-      vaiA("giorno", { giornoIdx });
-    }
-
-    function svuotaGiorno(giornoIdx) {
-      const fase = getFase();
-      const scheda = fase?.settimana[giornoIdx];
-      if (!scheda || !confirm(`Rimuovere la scheda di ${GIORNI_SETTIMANA[giornoIdx].nome}?`)) return;
-      scheda.esercizi.forEach(e => eliminaVideoDB(e.videoId));
-      fase.settimana[giornoIdx] = null;
-      salvaDatiDB();
-      render();
-    }
-
-    function aggiornaTitoloGiorno(valore) {
-      const scheda = getSchedaGiorno();
-      if (!scheda) return;
-      scheda.titolo = valore;
-      salvaDatiDB();
-    }
-
-    function aggiungiEsercizio() {
-      const scheda = getSchedaGiorno();
-      if (!scheda) return;
-      scheda.esercizi.push({
-        id: uid(),
-        nome: "Nuovo Esercizio",
-        serie: "3",
-        ripetizioni: "10",
-        peso: "",
-        recupero: "60 sec",
-        note: "",
-        videoId: null
-      });
-      salvaDatiDB();
-      render();
-    }
-
-    function aggiornaEsercizio(esId, campo, valore, updateNav = false) {
-      const scheda = getSchedaGiorno();
-      const es = scheda?.esercizi.find(e => e.id === esId);
-      if (!es) return;
-      es[campo] = valore;
-      if (updateNav && campo === "nome") {
-        document.getElementById("navTitle").textContent = valore || "Esercizio";
-      }
-      salvaDatiDB();
-    }
-
-    function aggiornaRecuperoEsercizio(esId, valore) {
-      aggiornaEsercizio(esId, "recupero", valore);
-      if (!timerRunning) {
-        timerSecondsLeft = parsaSecondi(valore);
-        const disp = document.getElementById("timerDisplay");
-        if (disp) disp.textContent = formattaTempo(timerSecondsLeft);
-      }
-    }
-
-    function eliminaEsercizio(esId) {
-      const scheda = getSchedaGiorno();
-      const es = scheda?.esercizi.find(e => e.id === esId);
-      if (!es || !confirm(`Eliminare "${es.nome}"?`)) return;
-      eliminaVideoDB(es.videoId);
-      scheda.esercizi = scheda.esercizi.filter(e => e.id !== esId);
-      salvaDatiDB();
-      render();
-    }
-
-    function spostaEsercizio(idx, delta) {
-      const scheda = getSchedaGiorno();
-      const nuovoIdx = idx + delta;
-      if (!scheda || nuovoIdx < 0 || nuovoIdx >= scheda.esercizi.length) return;
-      const tmp = scheda.esercizi[idx];
-      scheda.esercizi[idx] = scheda.esercizi[nuovoIdx];
-      scheda.esercizi[nuovoIdx] = tmp;
-      salvaDatiDB();
-      render();
-    }
-
-    function chiudiModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    /* ==========================================================================
-       6. ALGORITMO SMART PARSER POTENZIATO
-       Estrae con precisione: Nome esatto esercizio, Serie, Ripetizioni, Peso (kg)
-       ========================================================================== */
-    const DIZIONARIO_ESERCIZI = [
-      { keys: ["panca piana bilanciere", "panca piana", "bench press", "panca"], nome: "Panca Piana Bilanciere" },
-      { keys: ["panca inclinata manubri", "panca inclinata", "incline press"], nome: "Panca Inclinata" },
-      { keys: ["spinte manubri", "spinte su panca"], nome: "Spinte con Manubri" },
-      { keys: ["croci manubri", "croci ai cavi", "croci", "chest fly"], nome: "Croci" },
-      { keys: ["piegamenti", "flessioni", "push up", "push-up", "pushup"], nome: "Piegamenti sulle braccia" },
-      { keys: ["dip alle parallele", "dip", "parallele"], nome: "Dip alle Parallele" },
-      { keys: ["squat bilanciere", "back squat", "front squat", "squat"], nome: "Squat" },
-      { keys: ["leg press", "pressa"], nome: "Leg Press" },
-      { keys: ["leg extension"], nome: "Leg Extension" },
-      { keys: ["leg curl"], nome: "Leg Curl" },
-      { keys: ["affondi bulgari", "bulgarian split squat"], nome: "Affondi Bulgari" },
-      { keys: ["affondi", "lunges"], nome: "Affondi" },
-      { keys: ["hip thrust"], nome: "Hip Thrust" },
-      { keys: ["calf raise", "polpacci"], nome: "Calf Raise (Polpacci)" },
-      { keys: ["stacco rumeno", "rdl"], nome: "Stacco Rumeno (RDL)" },
-      { keys: ["stacco da terra", "stacchi", "stacco", "deadlift"], nome: "Stacco da Terra" },
-      { keys: ["trazioni alla sbarra", "trazioni", "pull up", "pull-up", "chin up"], nome: "Trazioni alla Sbarra" },
-      { keys: ["lat machine", "pulldown"], nome: "Lat Machine" },
-      { keys: ["rematore bilanciere", "rematore manubrio", "rematore", "row"], nome: "Rematore" },
-      { keys: ["pulley basso", "pulley"], nome: "Pulley Basso" },
-      { keys: ["military press", "lento avanti", "overhead press", "ohp"], nome: "Military Press" },
-      { keys: ["alzate laterali", "lateral raise"], nome: "Alzate Laterali" },
-      { keys: ["alzate frontali"], nome: "Alzate Frontali" },
-      { keys: ["face pull"], nome: "Face Pull" },
-      { keys: ["curl bilanciere"], nome: "Curl con Bilanciere" },
-      { keys: ["curl martello", "hammer curl"], nome: "Curl a Martello" },
-      { keys: ["curl manubri", "curl bicipiti", "curl"], nome: "Curl Bicipiti" },
-      { keys: ["french press"], nome: "French Press" },
-      { keys: ["pushdown tricipiti", "pushdown", "push down"], nome: "Pushdown Tricipiti" },
-      { keys: ["farmer walk", "farmers walk", "camminata del contadino"], nome: "Farmer's Walk" },
-      { keys: ["log lift", "log press"], nome: "Log Lift" },
-      { keys: ["atlas stone", "pietra"], nome: "Atlas Stones" },
-      { keys: ["tire flip", "ribaltamento gomma"], nome: "Tire Flip" },
-      { keys: ["sled push", "slitta"], nome: "Sled Push" },
-      { keys: ["plank"], nome: "Plank Addominale" },
-      { keys: ["crunch", "addominali", "sit up"], nome: "Crunch Addominali" }
-    ];
-
-    function normalizzaNomeEsercizio(testoGrezzo) {
-      const pulito = testoGrezzo
-        .replace(/^[\d]+[.)\-]\s*/, "") // Rimuove eventuale numerazione elenco "1. " o "1) "
-        .replace(/^[\-\*•]+\s*/, "")
-        .replace(/[:\-–—]+$/g, "")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-
-      if (!pulito) return "Esercizio";
-
-      const lower = pulito.toLowerCase();
-      // Cerca corrispondenza esatta o parziale nel dizionario (ordinato per chiavi più specifiche)
-      for (const item of DIZIONARIO_ESERCIZI) {
-        for (const k of item.keys) {
-          if (lower === k || lower.includes(k)) {
-            // Se l'utente ha specificato dettagli extra (es. "Squat al multipower"), mantiene la specifica capitalizzata
-            if (lower.length > k.length + 3) {
-              return pulito.charAt(0).toUpperCase() + pulito.slice(1);
-            }
-            return item.nome;
-          }
-        }
-      }
-      return pulito.charAt(0).toUpperCase() + pulito.slice(1);
-    }
-
-    function parseTestoSmart(rawText) {
-      // Divide per righe; se è una sola riga con più esercizi separati da virgola/punto e virgola, divide anche quelli
-      let righe = rawText.split(/\n+/).map(r => r.trim()).filter(Boolean);
-      if (righe.length === 1 && (righe[0].includes(";") || (righe[0].match(/\d+\s*[xX×]\s*\d+/g) || []).length > 1)) {
-        righe = righe[0].split(/[;,]+/).map(r => r.trim()).filter(Boolean);
-      }
-
-      return righe.map(riga => {
-        let testo = riga;
-        let serie = "3";
-        let ripetizioni = "10";
-        let peso = "";
-        let recupero = "60 sec";
-
-        // 1. Estrai Recupero (es. "rec 90", "recupero 2 min", "90 sec", "90''", "rest 60s")
-        const matchRec = testo.match(/(?:\b(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(min|sec|m|s|''|")?|\b(\d+)\s*(?:sec|''|")\b)/i);
-        if (matchRec) {
-          const val = matchRec[1] || matchRec[3];
-          const unit = (matchRec[2] || "sec").toLowerCase();
-          recupero = val + " " + (unit.startsWith("m") ? "min" : "sec");
-          testo = testo.replace(matchRec[0], " ");
-        }
-
-        // 2. Estrai Peso in kg (es. "80kg", "80 kg", "@ 80kg", "con 12,5 kg", "da 20kg")
-        const matchPeso = testo.match(/(?:@|con|da)?\s*(\d+(?:[.,]\d+)?)\s*(?:kg|chili|chilo)\b/i);
-        if (matchPeso) {
-          peso = matchPeso[1].replace(",", ".");
-          testo = testo.replace(matchPeso[0], " ");
-        }
-
-        // 3. Estrai Serie x Ripetizioni (es. "4x10", "4 x 8-12", "3xMAX", "5x5", "4 serie da 12")
-        const matchSR = testo.match(/(\d+)\s*[xX×\*]\s*(\d+(?:\s*[-–]\s*\d+)?|max|cedimento|\d+\s*s(?:ec)?)/i);
-        const matchSRTestuale = !matchSR ? testo.match(/(\d+)\s*serie\s*(?:da|x)?\s*(\d+(?:\s*[-–]\s*\d+)?|max)/i) : null;
-
-        if (matchSR) {
-          serie = matchSR[1].trim();
-          ripetizioni = matchSR[2].replace(/\s+/g, "");
-          testo = testo.replace(matchSR[0], " ");
-        } else if (matchSRTestuale) {
-          serie = matchSRTestuale[1].trim();
-          ripetizioni = matchSRTestuale[2].replace(/\s+/g, "");
-          testo = testo.replace(matchSRTestuale[0], " ");
-        }
-
-        // 4. Estrai il Nome pulito dell'esercizio
-        const nome = normalizzaNomeEsercizio(testo);
-
-        return {
-          id: uid(),
-          nome,
-          serie,
-          ripetizioni,
-          peso,
-          recupero,
-          note: "",
-          videoId: null
-        };
-      });
-    }
-
-    function apriModalSmart(preProfiloId = null, preFaseId = null) {
-      if (state.profili.length === 0) {
-        alert("Crea prima almeno un profilo famiglia!");
-        return;
-      }
-
-      const selProfilo = document.getElementById("smartProfiloSelect");
-      selProfilo.innerHTML = state.profili.map(p => `
-        <option value="${p.id}" ${(preProfiloId || state.profiloId) === p.id ? "selected" : ""}>${escapeHTML(p.nome)}</option>
-      `).join("");
-
-      aggiornaSelectFasiSmart(preFaseId || state.faseId);
-
-      document.getElementById("smartGiornoSelect").value = String(state.view === "giorno" ? state.giornoIdx : 0);
-      document.getElementById("smartTitoloScheda").value = "";
-      document.getElementById("smartTestoInput").value = "";
-      document.getElementById("smartPreviewContainer").innerHTML = "";
-      document.getElementById("modalSmart").classList.add("open");
-    }
-
-    function aggiornaSelectFasiSmart(preFaseId = null) {
-      const pId = document.getElementById("smartProfiloSelect").value;
-      const profilo = state.profili.find(p => p.id === pId);
-      const selFase = document.getElementById("smartFaseSelect");
-
-      if (!profilo || profilo.fasi.length === 0) {
-        selFase.innerHTML = `<option value="__NEW__">+ Crea automaticamente "Fase Generale"</option>`;
-      } else {
-        selFase.innerHTML = profilo.fasi.map(f => `
-          <option value="${f.id}" ${preFaseId === f.id ? "selected" : ""}>📁 ${escapeHTML(f.nome)}</option>
-        `).join("") + `<option value="__NEW__">+ Nuova Fase Generale</option>`;
-      }
-    }
-
-    function aggiornaAnteprimaSmart() {
-      const raw = document.getElementById("smartTestoInput").value.trim();
-      const container = document.getElementById("smartPreviewContainer");
-      if (!raw) {
-        container.innerHTML = "";
-        return;
-      }
-      const parsed = parseTestoSmart(raw);
-      container.innerHTML = `
-        <div style="font-size:12px; font-weight:700; color:var(--secondary); margin-top:8px;">
-          ANTEPRIMA RICONOSCIMENTO (${parsed.length} esercizi):
-        </div>
-        <div class="preview-list">
-          ${parsed.map(e => `
-            <div class="preview-item">
-              <strong>${escapeHTML(e.nome)}</strong>
-              <span>${escapeHTML(e.serie)}×${escapeHTML(e.ripetizioni)}${e.peso ? ` • <strong>${escapeHTML(e.peso)} kg</strong>` : ""}</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function importaSchedaSmart() {
-      const pId = document.getElementById("smartProfiloSelect").value;
-      let fId = document.getElementById("smartFaseSelect").value;
-      const gIdx = parseInt(document.getElementById("smartGiornoSelect").value, 10);
-      const titoloInput = document.getElementById("smartTitoloScheda").value.trim();
-      const rawText = document.getElementById("smartTestoInput").value.trim();
-
-      if (!rawText) {
-        alert("Incolla almeno un esercizio nel riquadro di testo.");
-        return;
-      }
-
-      const profilo = state.profili.find(p => p.id === pId);
-      if (!profilo) return;
-
-      let fase = profilo.fasi.find(f => f.id === fId);
-      if (!fase || fId === "__NEW__") {
-        fase = {
-          id: uid(),
-          nome: "Fase Generale",
-          descrizione: "Creata da Importazione Smart",
-          colore: "#007AFF",
-          settimana: creaSettimanaVuota()
-        };
-        profilo.fasi.push(fase);
-      }
-
-      const eserciziParsati = parseTestoSmart(rawText);
-      const titoloFinale = titoloInput || `Scheda ${GIORNI_SETTIMANA[gIdx].nome}`;
-
-      if (fase.settimana[gIdx] && fase.settimana[gIdx].esercizi.length > 0) {
-        if (confirm(`Esiste già una scheda per ${GIORNI_SETTIMANA[gIdx].nome}. Vuoi aggiungere questi esercizi in coda? (Annulla per sostituirla)`)) {
-          fase.settimana[gIdx].esercizi.push(...eserciziParsati);
-          if (titoloInput) fase.settimana[gIdx].titolo = titoloInput;
-        } else {
-          fase.settimana[gIdx].esercizi.forEach(e => eliminaVideoDB(e.videoId));
-          fase.settimana[gIdx] = { titolo: titoloFinale, esercizi: eserciziParsati };
-        }
-      } else {
-        fase.settimana[gIdx] = { titolo: titoloFinale, esercizi: eserciziParsati };
-      }
-
-      salvaDatiDB();
-      chiudiModal("modalSmart");
-      vaiA("giorno", { profiloId: profilo.id, faseId: fase.id, giornoIdx: gIdx });
-    }
-
-    /* ==========================================================================
-       7. GESTIONE VIDEO REALI (FOTOCAMERA / GALLERIA) + TIMER RECUPERO
-       ========================================================================== */
-    async function gestisciFileVideo(event) {
-      const file = event.target.files[0];
-      event.target.value = "";
-      if (!file) return;
-
-      const es = getEsercizio();
-      if (!es) return;
-
-      const videoContainer = document.getElementById("videoContainer");
-      if (videoContainer) {
-        videoContainer.innerHTML = `<div>Salvataggio video in corso...</div>`;
-      }
-
-      if (es.videoId) eliminaVideoDB(es.videoId);
-      es.videoId = await salvaVideoDB(file);
-      salvaDatiDB();
-      render();
-    }
-
-    function rimuoviVideoEsercizio() {
-      const es = getEsercizio();
-      if (!es || !es.videoId) return;
-      eliminaVideoDB(es.videoId);
-      es.videoId = null;
-      salvaDatiDB();
-      render();
-    }
-
-    document.getElementById("cameraVideoInput").addEventListener("change", gestisciFileVideo);
-    document.getElementById("galleryVideoInput").addEventListener("change", gestisciFileVideo);
-
-    function parsaSecondi(testo) {
-      const num = parseInt(String(testo).replace(/[^0-9]/g, ""), 10);
-      if (isNaN(num) || num <= 0) return 60;
-      if (String(testo).toLowerCase().includes("min") && num <= 10) return num * 60;
-      return num;
-    }
-
-    function formattaTempo(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function avviaPausaTimer() {
-      const btn = document.getElementById("btnTimerToggle");
-      if (timerRunning) {
-        fermaTimer();
-        if (btn) btn.textContent = "▶ Riprendi";
-      } else {
-        if (timerSecondsLeft <= 0) resetTimer();
-        timerRunning = true;
-        if (btn) btn.textContent = "⏸ Pausa";
-        timerInterval = setInterval(() => {
-          timerSecondsLeft--;
-          const disp = document.getElementById("timerDisplay");
-          if (disp) disp.textContent = formattaTempo(Math.max(0, timerSecondsLeft));
-          if (timerSecondsLeft <= 0) {
-            fermaTimer();
-            suonaAvviso();
-            if (btn) btn.textContent = "▶ Avvia";
-          }
-        }, 1000);
-      }
-    }
-
-    function fermaTimer() {
-      timerRunning = false;
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function resetTimer() {
-      fermaTimer();
-      const es = getEsercizio();
-      timerSecondsLeft = es ? parsaSecondi(es.recupero || "60 sec") : 60;
-      const disp = document.getElementById("timerDisplay");
-      const btn = document.getElementById("btnTimerToggle");
-      if (disp) disp.textContent = formattaTempo(timerSecondsLeft);
-      if (btn) btn.textContent = "▶ Avvia";
-    }
-
-    function suonaAvviso() {
+    function playBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -1873,34 +607,921 @@ Plank 3x60 sec"></textarea>
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.45);
+        osc.stop(ctx.currentTime + 0.35);
       } catch (e) {}
     }
 
-    function escapeHTML(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function parseRestSeconds(restText) {
+      const match = String(restText || "").match(/\d+/);
+      if (!match) return 60;
+      const val = parseInt(match[0], 10);
+      if (String(restText).toLowerCase().includes("min") && val <= 10) return val * 60;
+      return val > 0 ? val : 60;
     }
 
-    function escapeAttr(str) {
-      return escapeHTML(str);
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    /* ==========================================================================
-       8. INIZIALIZZAZIONE APP
-       ========================================================================== */
-    (async function init() {
-      await apriDB();
-      const salvati = await caricaDatiDB();
-      if (salvati && salvati.length > 0) {
-        state.profili = salvati;
-      } else {
-        state.profili = datiIniziali();
-        salvaDatiDB();
-      }
+    function isAdmin() {
+      return state.myProfile && state.myProfile.role === "admin";
+    }
+
+    function getCurrentProfile() {
+      return state.profiles.find((p) => p.id === state.profileId) || state.myProfile;
+    }
+
+    function getCurrentPhase() {
+      return state.phases.find((ph) => ph.id === state.phaseId);
+    }
+
+    function getCurrentWorkout() {
+      return state.workouts.find((w) => w.id === state.workoutId);
+    }
+
+    function getCurrentExercise() {
+      return state.exercises.find((e) => e.id === state.exerciseId);
+    }
+
+    // --- Caricamento Dati da Supabase ---
+    async function bootstrapSession() {
+      state.loading = true;
       render();
-    })();
+
+      const { data: { session } } = await sb.auth.getSession();
+      state.session = session;
+
+      if (!session) {
+        state.loading = false;
+        render();
+        return;
+      }
+
+      // Legge i profili consentiti dalle regole RLS
+      const { data: profilesData } = await sb
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+      state.profiles = profilesData || [];
+      state.myProfile = state.profiles.find((p) => p.user_id === session.user.id) || state.profiles[0] || null;
+
+      if (!state.myProfile) {
+        state.loading = false;
+        render();
+        return;
+      }
+
+      if (isAdmin()) {
+        state.view = "profiles";
+      } else {
+        // Utente standard: salta la lista famiglia e va direttamente al proprio profilo
+        state.profileId = state.myProfile.id;
+        await loadPhases(state.myProfile.id);
+        state.view = "phases";
+      }
+
+      state.loading = false;
+      render();
+    }
+
+    async function loadPhases(profileId) {
+      const { data } = await sb
+        .from("phases")
+        .select("*")
+        .eq("profile_id", profileId)
+        .order("created_at", { ascending: true });
+      state.phases = data || [];
+    }
+
+    async function loadWorkouts(phaseId) {
+      const { data } = await sb
+        .from("workouts")
+        .select("*")
+        .eq("phase_id", phaseId)
+        .order("created_at", { ascending: true });
+      state.workouts = data || [];
+    }
+
+    async function loadExercises(workoutId) {
+      const { data } = await sb
+        .from("exercises")
+        .select("*")
+        .eq("workout_id", workoutId)
+        .order("position", { ascending: true })
+        .order("created_at", { ascending: true });
+      state.exercises = data || [];
+    }
+
+    // --- Autenticazione ---
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      state.authError = "";
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+
+      if (state.authMode === "login") {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          state.authError = "Credenziali non valide: " + error.message;
+          render();
+          return;
+        }
+        await bootstrapSession();
+      } else {
+        const name = document.getElementById("auth-name").value.trim();
+        if (!name) {
+          state.authError = "Inserisci il tuo nome.";
+          render();
+          return;
+        }
+        const { error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name, color: state.selectedColor }
+          }
+        });
+        if (error) {
+          state.authError = "Errore registrazione: " + error.message;
+          render();
+          return;
+        }
+        await bootstrapSession();
+      }
+    }
+
+    async function handleLogout() {
+      stopTimer();
+      await sb.auth.signOut();
+      state.session = null;
+      state.myProfile = null;
+      state.profiles = [];
+      state.phases = [];
+      state.workouts = [];
+      state.exercises = [];
+      state.view = "profiles";
+      render();
+    }
+
+    // --- Navigazione ---
+    async function goHome() {
+      stopTimer();
+      state.profileId = null;
+      state.phaseId = null;
+      state.workoutId = null;
+      state.exerciseId = null;
+      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
+      state.profiles = data || [];
+      state.view = "profiles";
+      render();
+    }
+
+    async function openProfile(id) {
+      stopTimer();
+      state.profileId = id;
+      state.phaseId = null;
+      await loadPhases(id);
+      state.view = "phases";
+      render();
+    }
+
+    async function openPhase(id) {
+      stopTimer();
+      state.phaseId = id;
+      state.workoutId = null;
+      await loadWorkouts(id);
+      state.view = "workouts";
+      render();
+    }
+
+    async function backToPhases() {
+      stopTimer();
+      state.phaseId = null;
+      await loadPhases(state.profileId);
+      state.view = "phases";
+      render();
+    }
+
+    async function openWorkout(id) {
+      stopTimer();
+      state.workoutId = id;
+      state.exerciseId = null;
+      await loadExercises(id);
+      state.view = "workoutDetail";
+      render();
+    }
+
+    async function backToWorkouts() {
+      stopTimer();
+      state.workoutId = null;
+      await loadWorkouts(state.phaseId);
+      state.view = "workouts";
+      render();
+    }
+
+    function openExercise(id) {
+      stopTimer();
+      state.exerciseId = id;
+      const ex = getCurrentExercise();
+      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
+      state.view = "exerciseDetail";
+      render();
+    }
+
+    async function backToWorkoutDetail() {
+      stopTimer();
+      state.exerciseId = null;
+      await loadExercises(state.workoutId);
+      state.view = "workoutDetail";
+      render();
+    }
+
+    // --- Modali & Azioni Database ---
+    function openModal(type) {
+      state.modal = type;
+      state.selectedColor = COLORS[0];
+      render();
+    }
+
+    function closeModal() {
+      state.modal = null;
+      render();
+    }
+
+    function selectColor(c) {
+      state.selectedColor = c;
+      render();
+    }
+
+    async function createPhase() {
+      const title = (document.getElementById("modal-phase-title")?.value || "").trim();
+      if (!title) return;
+      const { data, error } = await sb
+        .from("phases")
+        .insert({ profile_id: state.profileId, title })
+        .select()
+        .single();
+      if (!error && data) {
+        state.phases.push(data);
+      }
+      state.modal = null;
+      render();
+    }
+
+    async function deletePhase(id) {
+      if (!confirm("Eliminare questa fase e tutte le schede al suo interno?")) return;
+      await sb.from("phases").delete().eq("id", id);
+      state.phases = state.phases.filter((ph) => ph.id !== id);
+      state.view = "phases";
+      render();
+    }
+
+    async function createWorkout() {
+      const title = (document.getElementById("modal-workout-title")?.value || "").trim();
+      const day = document.getElementById("modal-workout-day")?.value || "Lunedì";
+      if (!title) return;
+      const { data, error } = await sb
+        .from("workouts")
+        .insert({ phase_id: state.phaseId, title, day_of_week: day })
+        .select()
+        .single();
+      if (!error && data) {
+        state.workouts.push(data);
+      }
+      state.modal = null;
+      render();
+    }
+
+    async function deleteWorkout(id) {
+      if (!confirm("Eliminare questa scheda?")) return;
+      await sb.from("workouts").delete().eq("id", id);
+      state.workouts = state.workouts.filter((w) => w.id !== id);
+      state.view = "workouts";
+      render();
+    }
+
+    function updateWorkoutField(field, value) {
+      const w = getCurrentWorkout();
+      if (!w) return;
+      w[field] = value;
+      debounceSave("workout_" + w.id, async () => {
+        await sb.from("workouts").update({ [field]: value }).eq("id", w.id);
+      });
+    }
+
+    async function addExercise() {
+      const { data, error } = await sb
+        .from("exercises")
+        .insert({
+          workout_id: state.workoutId,
+          name: "Nuovo Esercizio",
+          sets: "3",
+          reps: "12",
+          weight: "",
+          uses_weight: true,
+          rest: "60 sec",
+          notes: "",
+          position: state.exercises.length
+        })
+        .select()
+        .single();
+      if (!error && data) {
+        state.exercises.push(data);
+        openExercise(data.id);
+      }
+    }
+
+    function updateExerciseField(field, value) {
+      const ex = getCurrentExercise();
+      if (!ex) return;
+      ex[field] = value;
+      if (field === "rest" && !state.timerRunning) {
+        state.timerSeconds = parseRestSeconds(value);
+        const disp = document.getElementById("timer-display");
+        if (disp) disp.textContent = formatSeconds(state.timerSeconds);
+      }
+      debounceSave("ex_" + ex.id, async () => {
+        await sb.from("exercises").update({ [field]: value }).eq("id", ex.id);
+      });
+    }
+
+    async function enableWeightForExercise() {
+      const ex = getCurrentExercise();
+      if (!ex) return;
+      ex.uses_weight = true;
+      await sb.from("exercises").update({ uses_weight: true }).eq("id", ex.id);
+      render();
+    }
+
+    async function deleteExercise(id) {
+      if (!confirm("Eliminare questo esercizio?")) return;
+      await sb.from("exercises").delete().eq("id", id);
+      state.exercises = state.exercises.filter((e) => e.id !== id);
+      backToWorkoutDetail();
+    }
+
+    // --- Caricamento Video su Cloud Supabase Storage ---
+    async function handleVideoFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const ex = getCurrentExercise();
+      if (!ex) return;
+
+      state.uploadingVideo = true;
+      render();
+
+      const ext = file.name.split(".").pop() || "mp4";
+      const filePath = `${state.session.user.id}/${ex.id}_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await sb.storage
+        .from("workout-videos")
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        alert("Errore caricamento video: " + uploadError.message);
+        state.uploadingVideo = false;
+        render();
+        return;
+      }
+
+      const { data: urlData } = sb.storage.from("workout-videos").getPublicUrl(filePath);
+      ex.video_url = urlData.publicUrl;
+      await sb.from("exercises").update({ video_url: ex.video_url }).eq("id", ex.id);
+
+      state.uploadingVideo = false;
+      render();
+    }
+
+    async function removeExerciseVideo() {
+      const ex = getCurrentExercise();
+      if (!ex) return;
+      ex.video_url = null;
+      await sb.from("exercises").update({ video_url: null }).eq("id", ex.id);
+      render();
+    }
+
+    // --- Smart Coach (Genera Fase + Scheda sul Cloud) ---
+    async function generateSmartWorkout() {
+      const targetProfileId = document.getElementById("smart-profile")?.value || state.profileId;
+      const phaseTitle = (document.getElementById("smart-phase")?.value || "").trim() || "Schede Smart";
+      const title = (document.getElementById("smart-title")?.value || "").trim() || "Allenamento A";
+      const day = document.getElementById("smart-day")?.value || "Lunedì";
+      const rawText = (document.getElementById("smart-text")?.value || "").trim();
+
+      if (!rawText || !targetProfileId) {
+        alert("Inserisci almeno un esercizio!");
+        return;
+      }
+
+      // Cerca se esiste già una fase con quel nome, altrimenti la crea
+      let { data: existingPhases } = await sb
+        .from("phases")
+        .select("*")
+        .eq("profile_id", targetProfileId)
+        .ilike("title", phaseTitle);
+
+      let phase = existingPhases && existingPhases[0];
+      if (!phase) {
+        const { data: newPhase } = await sb
+          .from("phases")
+          .insert({ profile_id: targetProfileId, title: phaseTitle })
+          .select()
+          .single();
+        phase = newPhase;
+      }
+
+      const { data: newWorkout } = await sb
+        .from("workouts")
+        .insert({ phase_id: phase.id, title, day_of_week: day })
+        .select()
+        .single();
+
+      const lines = rawText.split(/,|\n/).filter((l) => l.trim().length > 0);
+      const rows = lines.map((line, idx) => {
+        let text = line.trim();
+        let sets = "3", reps = "10", rest = "", weight = "";
+
+        const srMatch = text.match(/(\d+)\s*[xX\*]\s*(\d+)/);
+        if (srMatch) { sets = srMatch[1]; reps = srMatch[2]; text = text.replace(srMatch[0], " "); }
+
+        const weightMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+        if (weightMatch) { weight = weightMatch[1].replace(",", "."); text = text.replace(weightMatch[0], " "); }
+
+        const restMatch = text.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
+        if (restMatch) { rest = restMatch[1] + " " + (restMatch[2] || "sec"); text = text.replace(restMatch[0], " "); }
+
+        const cleanName = text.replace(/^[,\-\s]+|[,\-\s]+$/g, "").replace(/\s{2,}/g, " ");
+        const matched = findExerciseProfile(cleanName || "Esercizio");
+
+        return {
+          workout_id: newWorkout.id,
+          name: matched.name,
+          sets,
+          reps,
+          weight,
+          uses_weight: matched.usesWeight || Boolean(weight),
+          rest: rest || matched.defaultRest,
+          notes: matched.tips || "Generato da Smart Coach",
+          position: idx
+        };
+      });
+
+      if (rows.length > 0) {
+        await sb.from("exercises").insert(rows);
+      }
+
+      state.modal = null;
+      state.profileId = targetProfileId;
+      await loadPhases(targetProfileId);
+      await openPhase(phase.id);
+    }
+
+    // --- Timer ---
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        render();
+        return;
+      }
+      state.timerRunning = true;
+      render();
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds -= 1;
+          const disp = document.getElementById("timer-display");
+          if (disp) disp.textContent = formatSeconds(state.timerSeconds);
+        } else {
+          stopTimer();
+          playBeep();
+          render();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      const ex = getCurrentExercise();
+      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
+      render();
+    }
+
+    // --- Rendering ---
+    function render() {
+      const root = document.getElementById("app");
+
+      if (state.loading) {
+        root.innerHTML = `<div class="empty-state" style="margin-top:80px;"><p style="font-size:18px;font-weight:700;">Caricamento John's Strenght...</p></div>`;
+        return;
+      }
+
+      // Schermata Login / Registrazione
+      if (!state.session) {
+        root.innerHTML = `
+          <div class="auth-wrapper">
+            <div style="text-align:center; margin-bottom:24px;">
+              <div style="font-size:48px; margin-bottom:8px;">🏋️</div>
+              <h1 style="font-size:28px;">John's Strenght</h1>
+              <p style="color:var(--text-secondary); margin-top:6px;">Accedi al tuo spazio di allenamento personale</p>
+            </div>
+            <div class="card">
+              <div class="auth-tabs">
+                <button type="button" class="auth-tab ${state.authMode === "login" ? "active" : ""}" onclick="state.authMode='login'; state.authError=''; render();">Accedi</button>
+                <button type="button" class="auth-tab ${state.authMode === "signup" ? "active" : ""}" onclick="state.authMode='signup'; state.authError=''; render();">Registrati</button>
+              </div>
+              ${state.authError ? `<div class="error-banner">${escapeHtml(state.authError)}</div>` : ""}
+              <form onsubmit="handleAuthSubmit(event)">
+                ${state.authMode === "signup" ? `
+                  <div style="margin-bottom:12px;">
+                    <label class="field-label">Il tuo Nome</label>
+                    <input id="auth-name" type="text" placeholder="Es. John, Marco, Giulia..." required />
+                  </div>
+                  <label class="field-label">Scegli il tuo colore</label>
+                  <div class="color-dots">
+                    ${COLORS.map((c) => `
+                      <div class="color-dot ${state.selectedColor === c ? "selected" : ""}" style="background:${c}" onclick="selectColor('${c}')"></div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+                <div style="margin-bottom:12px;">
+                  <label class="field-label">Email</label>
+                  <input id="auth-email" type="email" placeholder="nome@esempio.it" required />
+                </div>
+                <div style="margin-bottom:18px;">
+                  <label class="field-label">Password (minimo 6 caratteri)</label>
+                  <input id="auth-password" type="password" placeholder="••••••••" minlength="6" required />
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:14px;">
+                  ${state.authMode === "login" ? "Entra nell'app" : "Crea il mio account"}
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Vista 1: Lista Famiglia (visibile SOLO all'Admin)
+      if (state.view === "profiles" && isAdmin()) {
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <h1>🏋️ John's Strenght</h1>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" onclick="openModal('smartGenerator')">⚡️ Smart</button>
+              <button class="btn btn-danger btn-icon" onclick="handleLogout()">Esci</button>
+            </div>
+          </header>
+          <div class="container">
+            <div class="section-title">Pannello Coordinatore • Membri iscritti (${state.profiles.length})</div>
+            <div class="grid-profiles">
+              ${state.profiles.map((p) => `
+                <div class="profile-card" onclick="openProfile('${p.id}')">
+                  <div class="avatar" style="background:${p.color || '#007aff'}">${escapeHtml((p.name || "?").charAt(0).toUpperCase())}</div>
+                  <div class="profile-name">${escapeHtml(p.name)}</div>
+                  <div class="profile-sub">${escapeHtml(p.email || "")}</div>
+                  <div class="role-badge">${p.role === "admin" ? "👑 Coordinatore" : "👤 Utente"}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          ${renderModal()}
+        `;
+        return;
+      }
+
+      // Vista 2: Cartelle / Fasi del Profilo
+      if (state.view === "phases") {
+        const profile = getCurrentProfile();
+        if (!profile) return;
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              ${isAdmin() ? `<button class="btn btn-secondary btn-icon" onclick="goHome()">← Famiglia</button>` : ""}
+              <h1>Fasi di ${escapeHtml(profile.name)}</h1>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary btn-icon" onclick="openModal('smartGenerator')">⚡️</button>
+              <button class="btn btn-primary" onclick="openModal('newPhase')">+ Fase</button>
+              ${!isAdmin() ? `<button class="btn btn-danger btn-icon" onclick="handleLogout()">Esci</button>` : ""}
+            </div>
+          </header>
+          <div class="container">
+            <div class="section-title">Cartelle di Allenamento</div>
+            ${state.phases.length === 0 ? `
+              <div class="card empty-state">
+                <p style="font-size:18px;font-weight:700;margin-bottom:6px;">Nessuna fase creata</p>
+                <p>Tocca <strong>+ Fase</strong> (es. Forza, Ipertrofia, Strongman) oppure usa <strong>⚡️</strong> per generare una scheda completa.</p>
+              </div>
+            ` : state.phases.map((ph) => `
+              <div class="card list-item" onclick="openPhase('${ph.id}')">
+                <div>
+                  <div class="item-title">📁 ${escapeHtml(ph.title)}</div>
+                  <div class="item-sub">Tocca per aprire il calendario settimanale</div>
+                </div>
+                <span style="color:var(--text-secondary);font-size:20px;">›</span>
+              </div>
+            `).join("")}
+          </div>
+          ${renderModal()}
+        `;
+        return;
+      }
+
+      // Vista 3: Schede Settimanali dentro una Fase
+      if (state.view === "workouts") {
+        const phase = getCurrentPhase();
+        if (!phase) { state.view = "phases"; return render(); }
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="backToPhases()">← Fasi</button>
+              <h1>${escapeHtml(phase.title)}</h1>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('newWorkout')">+ Scheda</button>
+          </header>
+          <div class="container">
+            <div class="section-title">Calendario Settimanale</div>
+            ${state.workouts.length === 0 ? `
+              <div class="card empty-state">
+                <p style="font-size:18px;font-weight:700;margin-bottom:6px;">Nessuna scheda in questa fase</p>
+                <p>Tocca <strong>+ Scheda</strong> in alto a destra per aggiungere un giorno di allenamento.</p>
+              </div>
+            ` : state.workouts.map((w) => `
+              <div class="card list-item" onclick="openWorkout('${w.id}')">
+                <div>
+                  ${w.day_of_week ? `<div class="day-pill">📅 ${escapeHtml(w.day_of_week)}</div>` : ""}
+                  <div class="item-title">${escapeHtml(w.title)}</div>
+                </div>
+                <span style="color:var(--text-secondary);font-size:20px;">›</span>
+              </div>
+            `).join("")}
+            <div style="margin-top:32px;text-align:center;">
+              <button class="btn btn-danger" onclick="deletePhase('${phase.id}')">Elimina fase "${escapeHtml(phase.title)}"</button>
+            </div>
+          </div>
+          ${renderModal()}
+        `;
+        return;
+      }
+
+      // Vista 4: Dettaglio Scheda ed Esercizi
+      if (state.view === "workoutDetail") {
+        const phase = getCurrentPhase();
+        const workout = getCurrentWorkout();
+        if (!workout) { state.view = "workouts"; return render(); }
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="backToWorkouts()">← ${escapeHtml(phase ? phase.title : "Indietro")}</button>
+              <h1>${escapeHtml(workout.title)}</h1>
+            </div>
+            <button class="btn btn-primary" onclick="addExercise()">+ Esercizio</button>
+          </header>
+          <div class="container">
+            <div class="section-title">Dettagli Scheda</div>
+            <div class="card">
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Titolo scheda</label>
+                  <input type="text" value="${escapeHtml(workout.title)}" oninput="updateWorkoutField('title', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Giorno della settimana</label>
+                  <select onchange="updateWorkoutField('day_of_week', this.value)">
+                    ${DAYS_OF_WEEK.map((d) => `<option value="${d}" ${workout.day_of_week === d ? "selected" : ""}>${d}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Esercizi (${state.exercises.length})</div>
+            ${state.exercises.length === 0 ? `
+              <div class="card empty-state">
+                <p>Nessun esercizio inserito. Tocca <strong>+ Esercizio</strong> in alto a destra.</p>
+              </div>
+            ` : state.exercises.map((ex, idx) => {
+              const pesoBadge = ex.weight ? ` • 🏋️ ${escapeHtml(ex.weight)} kg` : "";
+              return `
+                <div class="card list-item" onclick="openExercise('${ex.id}')">
+                  <div style="min-width:0;">
+                    <div class="item-title">${idx + 1}. ${escapeHtml(ex.name)}</div>
+                    <div class="item-sub">${escapeHtml(ex.sets)} serie × ${escapeHtml(ex.reps)} rip${pesoBadge} • Rec: ${escapeHtml(ex.rest)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    ${ex.video_url ? `<span class="badge-video">🎥 Video</span>` : ""}
+                    <span style="color:var(--text-secondary);font-size:20px;">›</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+            <div style="margin-top:28px;text-align:center;">
+              <button class="btn btn-danger" onclick="deleteWorkout('${workout.id}')">Elimina questa scheda</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Vista 5: Dettaglio Esercizio
+      if (state.view === "exerciseDetail") {
+        const ex = getCurrentExercise();
+        if (!ex) { state.view = "workoutDetail"; return render(); }
+
+        const matched = findExerciseProfile(ex.name);
+        const showWeight = ex.uses_weight !== undefined ? ex.uses_weight : matched.usesWeight;
+
+        root.innerHTML = `
+          <header>
+            <div class="header-left">
+              <button class="btn btn-secondary btn-icon" onclick="backToWorkoutDetail()">← Scheda</button>
+              <h1>${escapeHtml(ex.name)}</h1>
+            </div>
+          </header>
+          <div class="container">
+            <div class="section-title">Guida Animata Esecuzione</div>
+            <div class="card anim-card">
+              ${getExerciseAnimationSVG(matched.animType)}
+              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">
+                Esecuzione animata • Registra qui sotto il mini-video dimostrativo
+              </div>
+            </div>
+
+            <div class="section-title">Mini-Video Dimostrativo (Cloud)</div>
+            <div class="card">
+              <div class="video-box">
+                ${state.uploadingVideo
+                  ? `<div class="video-empty">⏳ Caricamento video sul cloud in corso...</div>`
+                  : ex.video_url
+                    ? `<video src="${escapeHtml(ex.video_url)}" controls playsinline webkit-playsinline preload="metadata"></video>`
+                    : `<div class="video-empty">🎥 Nessun video registrato.<br/>Registra o scegli un video dalla libreria Foto.</div>`
+                }
+              </div>
+              <input id="camera-input" class="hidden-input" type="file" accept="video/*" capture="environment" onchange="handleVideoFile(event)" />
+              <input id="library-input" class="hidden-input" type="file" accept="video/*" onchange="handleVideoFile(event)" />
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="document.getElementById('camera-input').click()">📹 Registra Video</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('library-input').click()">🖼️ Scegli da Foto</button>
+                ${ex.video_url ? `<button class="btn btn-danger" onclick="removeExerciseVideo()">🗑️ Rimuovi Video</button>` : ""}
+              </div>
+            </div>
+
+            <div class="section-title">Timer Recupero</div>
+            <div class="card">
+              <div class="timer-box">
+                <div class="timer-display" id="timer-display">${formatSeconds(state.timerSeconds)}</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-primary" onclick="toggleTimer()">${state.timerRunning ? "Pausa" : "Avvia"}</button>
+                  <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">Parametri Esercizio</div>
+            <div class="card">
+              <div style="margin-bottom:12px;">
+                <label class="field-label">Nome esercizio</label>
+                <input type="text" value="${escapeHtml(ex.name)}" oninput="updateExerciseField('name', this.value)" />
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Serie</label>
+                  <input type="text" value="${escapeHtml(ex.sets)}" oninput="updateExerciseField('sets', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">Ripetizioni / Tempo</label>
+                  <input type="text" value="${escapeHtml(ex.reps)}" oninput="updateExerciseField('reps', this.value)" />
+                </div>
+                ${showWeight ? `
+                  <div>
+                    <label class="field-label">Peso / Carico</label>
+                    <div class="weight-input-box">
+                      <input type="number" inputmode="decimal" step="0.5" placeholder="0" value="${escapeHtml(ex.weight || "")}" oninput="updateExerciseField('weight', this.value)" />
+                      <span class="weight-unit">kg</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div>
+                    <label class="field-label">Carico</label>
+                    <button type="button" class="btn btn-secondary" style="width:100%; padding:12px;" onclick="enableWeightForExercise()">Corpo libero (+ kg)</button>
+                  </div>
+                `}
+                <div>
+                  <label class="field-label">Recupero</label>
+                  <input type="text" value="${escapeHtml(ex.rest)}" oninput="updateExerciseField('rest', this.value)" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Note e consigli di esecuzione</label>
+                <textarea placeholder="Postura, respirazione o dettagli..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
+              </div>
+            </div>
+            <div style="margin-top:24px;text-align:center;">
+              <button class="btn btn-danger" onclick="deleteExercise('${ex.id}')">Elimina questo esercizio</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderModal() {
+      if (!state.modal) return "";
+
+      if (state.modal === "newPhase") {
+        return `
+          <div class="modal-backdrop" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2 style="margin-top:0;">Nuova Fase / Cartella</h2>
+              <label class="field-label">Nome della fase</label>
+              <input id="modal-phase-title" type="text" placeholder="Es. Forza, Bodybuilding, Strongman..." autofocus />
+              <div class="btn-row" style="margin-top:18px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="createPhase()">Crea Fase</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === "newWorkout") {
+        return `
+          <div class="modal-backdrop" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2 style="margin-top:0;">Nuova Scheda Settimanale</h2>
+              <div style="margin-bottom:12px;">
+                <label class="field-label">Giorno della settimana</label>
+                <select id="modal-workout-day">
+                  ${DAYS_OF_WEEK.map((d) => `<option value="${d}">${d}</option>`).join("")}
+                </select>
+              </div>
+              <div style="margin-bottom:18px;">
+                <label class="field-label">Titolo scheda</label>
+                <input id="modal-workout-title" type="text" placeholder="Es. Upper Body / Spinta" autofocus />
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="createWorkout()">Crea</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.modal === "smartGenerator") {
+        const targetList = isAdmin() ? state.profiles : [state.myProfile];
+        const defaultId = state.profileId || (state.myProfile && state.myProfile.id);
+
+        return `
+          <div class="modal-backdrop" onclick="closeModal()">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2 style="margin-top:0;">⚡️ Smart Coach Cloud</h2>
+              <p style="font-size:14px; color:var(--text-secondary); margin-bottom:14px;">Incolla gli esercizi: crea in automatico fase, giorno, serie, kg e recuperi.</p>
+
+              ${isAdmin() ? `
+                <label class="field-label">Assegna a</label>
+                <select id="smart-profile" style="margin-bottom:12px;">
+                  ${targetList.map((p) => `<option value="${p.id}" ${p.id === defaultId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
+                </select>
+              ` : ""}
+
+              <div class="form-grid">
+                <div>
+                  <label class="field-label">Cartella / Fase</label>
+                  <input id="smart-phase" type="text" placeholder="Es. Forza" value="Forza" />
+                </div>
+                <div>
+                  <label class="field-label">Giorno</label>
+                  <select id="smart-day">
+                    ${DAYS_OF_WEEK.map((d) => `<option value="${d}">${d}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <label class="field-label">Titolo Scheda</label>
+              <input id="smart-title" type="text" placeholder="Es. Scheda Spinta A" style="margin-bottom:12px;" />
+
+              <label class="field-label">Esercizi (divisi da virgola o a capo)</label>
+              <textarea id="smart-text" placeholder="Panca 4x10 50kg rec 90, Squat 4x8 70kg, Plank 3x60..."></textarea>
+
+              <div class="btn-row" style="margin-top:18px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                <button class="btn btn-primary" onclick="generateSmartWorkout()">Genera Magia ✨</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    bootstrapSession();
   </script>
 </body>
 </html>
