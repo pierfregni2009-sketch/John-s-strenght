@@ -1,133 +1,152 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JOHN'S STRENGHT // VALHALLA FORGE</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="John's Strenght" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>John's Strenght</title>
-  <link id="apple-touch-icon" rel="apple-touch-icon" />
+
+  <!-- Icona Home Screen stile Scudo Norreno / Acciaio -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23080b10'/%3E%3Cpolygon points='20,10 160,10 170,20 170,160 160,170 20,170 10,160 10,20' fill='%23131822' stroke='%2300f0ff' stroke-width='4'/%3E%3Cg fill='none' stroke='%23e2e8f0' stroke-width='10' stroke-linecap='square'%3E%3Cline x1='48' y1='90' x2='132' y2='90'/%3E%3Cline x1='44' y1='58' x2='44' y2='122' stroke='%2300f0ff'/%3E%3Cline x1='30' y1='70' x2='30' y2='110'/%3E%3Cline x1='136' y1='58' x2='136' y2='122' stroke='%2300f0ff'/%3E%3Cline x1='150' y1='70' x2='150' y2='110'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Font Futuristico / Spigoloso con richiami runici -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
-      --bg: #f2f2f7;
-      --card: #ffffff;
-      --card-secondary: #e5e5ea;
-      --text: #1c1c1e;
-      --text-secondary: #6e6e73;
-      --accent: #007aff;
-      --danger: #ff3b30;
-      --success: #34c759;
-      --border: rgba(60, 60, 67, 0.14);
-      --radius: 16px;
-      --safe-top: env(safe-area-inset-top, 20px);
-      --safe-bottom: env(safe-area-inset-bottom, 20px);
-    }
+      --obsidian: #06080c;
+      --slate-deep: #0d1118;
+      --steel-dark: #141a24;
+      --steel-mid: #1d2533;
+      --iron-border: #2c384b;
+      --quicksilver: #e2e8f0;
+      --steel-text: #94a3b8;
+      --ice-blue: #7dd3fc;
+      --cyan-neon: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.28);
+      --danger-red: #ff2a55;
+      --amber-forge: #f59e0b;
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --card: #1c1c1e;
-        --card-secondary: #2c2c2e;
-        --text: #ffffff;
-        --text-secondary: #98989f;
-        --accent: #0a84ff;
-        --danger: #ff453a;
-        --success: #30d158;
-        --border: rgba(255, 255, 255, 0.14);
-      }
+      --font-runic: 'Cinzel', 'Chakra Petch', sans-serif;
+      --font-tech: 'Chakra Petch', sans-serif;
+      --font-body: 'Rajdhani', -apple-system, sans-serif;
+
+      /* Tagli diagonali sci-fi / industriali */
+      --cut-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      --cut-md: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      --cut-lg: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      border-radius: 0 !important;
     }
 
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(32px + var(--safe-bottom));
-      overscroll-behavior-y: none;
+      background-color: var(--obsidian);
+      color: var(--quicksilver);
+      font-family: var(--font-body);
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      min-height: 100vh;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+      position: relative;
     }
 
+    /* ==========================================================================
+       SFONDO NORDICO / FIORDI GHIACCIATI & FORESTA DI PINI + GLASSMORPHISM
+       ========================================================================== */
+    .nordic-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.14) 0%, rgba(14, 116, 144, 0.08) 40%, rgba(6, 8, 12, 0.96) 85%),
+        linear-gradient(180deg, #09131f 0%, #070b12 55%, #040609 100%);
+      overflow: hidden;
+    }
+
+    .nordic-backdrop svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.55;
+      filter: blur(2.5px) contrast(1.15);
+      transform: scale(1.03);
+    }
+
+    /* Texture metallo spazzolato / griglia tattica sovrapposta */
+    .metal-mesh-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.45) 0%, rgba(6, 8, 12, 0.85) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* ==========================================================================
+       HEADER METALLICO FORGIATO
+       ========================================================================== */
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(242, 242, 247, 0.85);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-      padding: calc(12px + var(--safe-top)) 20px 12px;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(16, 22, 32, 0.92) 0%, rgba(10, 14, 20, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(0, 240, 255, 0.2);
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      header {
-        background: rgba(28, 28, 30, 0.85);
-      }
-    }
-
     .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
+    .header-title {
+      font-family: var(--font-runic);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--quicksilver);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 15px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-      opacity: 0.85;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--card-secondary);
-      color: var(--text);
-    }
-
-    .btn-danger {
-      background: rgba(255, 59, 48, 0.14);
-      color: var(--danger);
-    }
-
-    .btn-icon {
-      padding: 8px 12px;
-      font-size: 15px;
+    .rune-tag {
+      font-family: var(--font-tech);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan-neon);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(0, 240, 255, 0.08);
+      padding: 2px 7px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
     .container {
@@ -136,77 +155,198 @@
       padding: 20px;
     }
 
-    .section-title {
+    /* ==========================================================================
+       TITOLI DI SEZIONE CON INCISIONE RUNICA / SCI-FI
+       ========================================================================== */
+    .section-label {
+      font-family: var(--font-tech);
       font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin: 22px 4px 10px;
+      color: var(--ice-blue);
+      margin: 24px 0 10px 2px;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
+    .section-label::before {
+      content: "ᛟ";
+      color: var(--cyan-neon);
+      font-size: 15px;
+      text-shadow: 0 0 8px var(--cyan-neon);
+    }
+
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.45), transparent);
+    }
+
+    /* ==========================================================================
+       PULSANTI COME PLACCHE METALLICHE FORGIATE
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-tech);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 11px 18px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      clip-path: var(--cut-sm);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d2ff 0%, #0284c7 100%);
+      color: #030712;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 16px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #232d3d 0%, #141a24 100%);
+      color: var(--quicksilver);
+      border: 1px solid var(--iron-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-smart {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0c4a6e 100%);
+      color: var(--cyan-neon);
+      border: 1px solid var(--cyan-neon);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.15);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, rgba(255, 42, 85, 0.22) 0%, rgba(136, 19, 55, 0.3) 100%);
+      color: #ff6b8b;
+      border: 1px solid rgba(255, 42, 85, 0.45);
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cyan-neon);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    /* ==========================================================================
+       CARD & PLACCHE IN ACCIAIO SPAZZOLATO (GLASSMORPHISM SCURO)
+       ========================================================================== */
+    .steel-plate {
+      position: relative;
+      background: linear-gradient(145deg, rgba(26, 34, 48, 0.82) 0%, rgba(13, 17, 24, 0.92) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      clip-path: var(--cut-md);
+      padding: 1px; /* Crea il bordo illuminato */
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .steel-plate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.45) 0%, rgba(148, 163, 184, 0.15) 45%, rgba(0, 240, 255, 0.25) 100%);
+      z-index: 0;
+    }
+
+    .steel-plate-inner {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(160deg, rgba(22, 29, 41, 0.94) 0%, rgba(10, 14, 20, 0.97) 100%);
+      clip-path: var(--cut-md);
+      height: 100%;
+    }
+
+    /* ==========================================================================
+       GRIGLIA PROFILI FAMIGLIA / CLAN
+       ========================================================================== */
     .grid-profiles {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
     }
 
     .profile-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 24px 16px;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      border: 1px solid var(--border);
-      position: relative;
       cursor: pointer;
     }
 
-    .avatar {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      margin: 0 auto 12px;
+    .profile-card:active {
+      transform: scale(0.98);
+    }
+
+    .profile-card .steel-plate-inner {
+      padding: 26px 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    .runic-emblem {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
-      font-weight: 800;
-      color: #fff;
+      font-family: var(--font-runic);
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.4);
     }
 
     .profile-name {
-      font-size: 19px;
+      font-family: var(--font-tech);
+      font-size: 20px;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--quicksilver);
       margin-bottom: 4px;
     }
 
-    .profile-sub {
+    .profile-meta {
       font-size: 13px;
-      color: var(--text-secondary);
+      font-weight: 600;
+      color: var(--ice-blue);
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
-    .role-badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(0, 122, 255, 0.14);
-      color: var(--accent);
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+    /* ==========================================================================
+       LISTE SCHEDE, FASI E CALENDARIO SETTIMANALE
+       ========================================================================== */
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .list-item {
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -214,1373 +354,1274 @@
       cursor: pointer;
     }
 
+    .list-item:active {
+      background: rgba(0, 240, 255, 0.06);
+    }
+
     .item-title {
-      font-size: 17px;
+      font-family: var(--font-tech);
+      font-size: 18px;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--quicksilver);
       margin-bottom: 4px;
     }
 
     .item-sub {
       font-size: 14px;
-      color: var(--text-secondary);
-    }
-
-    .badge-video {
-      background: rgba(0, 122, 255, 0.14);
-      color: var(--accent);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 13px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--steel-text);
+    }
+
+    .day-badge {
+      font-family: var(--font-tech);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--obsidian);
+      background: var(--cyan-neon);
+      padding: 3px 9px;
+      clip-path: var(--cut-sm);
+      display: inline-block;
       margin-bottom: 6px;
     }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select {
+    .day-badge.empty-day {
+      background: var(--steel-mid);
+      color: var(--steel-text);
+    }
+
+    /* ==========================================================================
+       CAMPI INPUT & PARAMETRI ESERCIZIO
+       ========================================================================== */
+    .field-group {
+      padding: 6px 18px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      gap: 12px;
+    }
+
+    .field-row:last-child {
+      border-bottom: none;
+    }
+
+    .field-row label {
+      font-family: var(--font-tech);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ice-blue);
+      flex-shrink: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    textarea,
+    select {
       width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border: none;
+      background: transparent;
+      color: var(--quicksilver);
+      font-family: var(--font-tech);
       font-size: 16px;
+      font-weight: 600;
       outline: none;
     }
 
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
+    .field-row input {
+      text-align: right;
+      color: var(--cyan-neon);
+      font-size: 17px;
     }
 
     textarea {
-      min-height: 90px;
+      min-height: 95px;
       resize: vertical;
+      padding: 10px 0;
+      line-height: 1.45;
+      font-family: var(--font-body);
     }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .weight-input-box {
-      display: flex;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding-right: 14px;
-    }
-
-    .weight-input-box:focus-within {
-      border-color: var(--accent);
-    }
-
-    .weight-input-box input {
-      border: none;
-      background: transparent;
-      padding-right: 6px;
-    }
-
-    .weight-unit {
+    .kg-unit {
+      font-family: var(--font-tech);
       font-weight: 700;
-      color: var(--text-secondary);
-      font-size: 15px;
-      user-select: none;
+      color: var(--steel-text);
+      margin-left: 6px;
+      font-size: 14px;
     }
 
+    /* ==========================================================================
+       VIDEO CLOUD & TIMER RECUPERO
+       ========================================================================== */
     .video-box {
-      background: #000;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 220px;
+      padding: 18px;
+      text-align: center;
     }
 
     video {
       width: 100%;
-      max-height: 380px;
-      display: block;
+      max-height: 360px;
       background: #000;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      margin-bottom: 14px;
     }
 
-    .video-empty {
-      color: #a1a1aa;
-      text-align: center;
-      padding: 36px 20px;
-      font-size: 15px;
+    .video-placeholder {
+      padding: 34px 16px;
+      border: 1px dashed rgba(0, 240, 255, 0.35);
+      background: rgba(6, 8, 12, 0.6);
+      color: var(--steel-text);
+      margin-bottom: 14px;
+      font-family: var(--font-tech);
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1px;
     }
 
     .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .btn-row > * {
-      flex: 1 1 160px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .timer-box {
+      padding: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      background: var(--bg);
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
     }
 
     .timer-display {
-      font-size: 32px;
-      font-weight: 800;
+      font-family: var(--font-tech);
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--cyan-neon);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
       font-variant-numeric: tabular-nums;
-      color: var(--accent);
     }
 
+    /* ==========================================================================
+       MODALI SCI-FI / NORRENI
+       ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
+      background: rgba(3, 5, 8, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
       align-items: center;
       justify-content: center;
+      z-index: 60;
       padding: 20px;
-      z-index: 100;
     }
 
-    .modal {
-      background: var(--card);
-      border-radius: 20px;
-      padding: 22px;
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-shell {
       width: 100%;
-      max-width: 440px;
-      border: 1px solid var(--border);
-      max-height: 90vh;
-      overflow-y: auto;
+      max-width: 460px;
+    }
+
+    .modal-inner {
+      padding: 24px;
+    }
+
+    .modal-inner h3 {
+      margin: 0 0 16px;
+      font-family: var(--font-runic);
+      font-size: 19px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--cyan-neon);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px !important;
+      border: 1px solid var(--iron-border) !important;
+      background: rgba(6, 8, 12, 0.85) !important;
+      color: var(--quicksilver) !important;
+      margin-bottom: 14px;
+      clip-path: var(--cut-sm);
+    }
+
+    .modal-input:focus {
+      border-color: var(--cyan-neon) !important;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
     }
 
     .color-dots {
       display: flex;
       gap: 12px;
-      margin: 10px 0 18px;
-      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
 
     .color-dot {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
-      border: 3px solid transparent;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      border: 2px solid transparent;
+      opacity: 0.7;
     }
 
     .color-dot.selected {
-      border-color: var(--text);
-      transform: scale(1.1);
+      opacity: 1;
+      transform: scale(1.15);
+      box-shadow: 0 0 12px var(--cyan-neon);
+    }
+
+    .pill {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--cyan-neon);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-family: var(--font-tech);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-left: 6px;
+    }
+
+    .order-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .order-btns button {
+      background: var(--steel-mid);
+      border: 1px solid var(--iron-border);
+      color: var(--quicksilver);
+      width: 32px;
+      height: 32px;
+      font-weight: 700;
+      cursor: pointer;
+      clip-path: var(--cut-sm);
     }
 
     .empty-state {
       text-align: center;
       padding: 40px 20px;
-      color: var(--text-secondary);
+      color: var(--steel-text);
+      font-family: var(--font-tech);
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
-    .hidden-input {
-      display: none;
-    }
-
+    /* Schermata Login */
     .auth-wrapper {
-      max-width: 420px;
+      max-width: 440px;
       margin: 48px auto;
-      padding: 0 20px;
+      padding: 0 16px;
     }
 
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--card-secondary);
-      border-radius: 12px;
-      padding: 4px;
-      margin-bottom: 20px;
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 24px;
     }
 
-    .auth-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      border-radius: 9px;
-      cursor: pointer;
+    .auth-logo h1 {
+      font-family: var(--font-runic);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin: 8px 0 4px;
+      color: var(--quicksilver);
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
     }
 
-    .auth-tab.active {
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-
-    .error-banner {
-      background: rgba(255, 59, 48, 0.14);
-      color: var(--danger);
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .day-pill {
-      display: inline-block;
-      background: rgba(52, 199, 89, 0.15);
-      color: var(--success);
+    .auth-logo p {
+      font-family: var(--font-tech);
       font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
-      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: var(--cyan-neon);
+      margin: 0;
     }
-
-    /* Animazioni SVG degli esercizi */
-    .anim-card { text-align: center; padding: 12px; }
-    .fig { stroke: #0a84ff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-    .bar { stroke: #ff9500; stroke-width: 6; stroke-linecap: round; }
-    .floor { stroke: #6e6e73; stroke-width: 3; stroke-dasharray: 6 6; }
-    @keyframes squatMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(26px); } }
-    @keyframes pressMove { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-26px); } }
-    @keyframes pushupMove { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
-    @keyframes curlMove { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-75deg); } }
-    @keyframes pulseCore { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
-    .anim-squat { animation: squatMove 2.2s ease-in-out infinite; }
-    .anim-press { animation: pressMove 2s ease-in-out infinite; }
-    .anim-pushup { transform-origin: 185px 115px; animation: pushupMove 2.2s ease-in-out infinite; }
-    .anim-curl { transform-origin: 115px 78px; animation: curlMove 1.8s ease-in-out infinite; }
-    .anim-plank { animation: pulseCore 1.8s ease-in-out infinite; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
 
-  <script>
-    const SUPABASE_URL = "https://eaaikkyepvruddkfnbsp.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_LRgRC3HxBDQ6Kql8Z4eoyg_COg0y3_e";
-    let sb = null;
-    try {
-      if (window.supabase && window.supabase.createClient) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-    } catch (e) {
-      console.error("Errore init Supabase:", e);
+<!-- Sfondo Paesaggio Nordico: Fiordi Ghiacciati, Aurora Ciano e Foresta di Pini -->
+<div class="nordic-backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#050b14"/>
+        <stop offset="45%" stop-color="#0c1e30"/>
+        <stop offset="100%" stop-color="#070a10"/>
+      </linearGradient>
+      <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0.3">
+        <stop offset="0%" stop-color="#00f0ff" stop-opacity="0"/>
+        <stop offset="35%" stop-color="#00f0ff" stop-opacity="0.22"/>
+        <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="glacier" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#334155"/>
+        <stop offset="40%" stop-color="#1e293b"/>
+        <stop offset="100%" stop-color="#090d14"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#skyGrad)"/>
+    <!-- Aurora boreale -->
+    <path d="M0,180 Q380,90 740,200 T1440,140 L1440,340 Q1020,250 680,330 T0,290 Z" fill="url(#aurora)"/>
+    <!-- Montagne / Fiordi innevati sullo sfondo -->
+    <polygon points="0,560 220,270 430,490 680,210 950,480 1210,240 1440,460 1440,900 0,900" fill="url(#glacier)"/>
+    <!-- Creste di ghiaccio luminose -->
+    <polygon points="680,210 735,275 695,295 660,260" fill="#7dd3fc" opacity="0.28"/>
+    <polygon points="1210,240 1265,300 1220,320 1190,285" fill="#7dd3fc" opacity="0.24"/>
+    <polygon points="220,270 265,330 230,345 200,310" fill="#7dd3fc" opacity="0.22"/>
+    <!-- Fiordo ghiacciato -->
+    <polygon points="0,560 1440,560 1440,900 0,900" fill="#070b12"/>
+    <polygon points="350,560 1090,560 1320,900 120,900" fill="#0c1826" opacity="0.75"/>
+    <!-- Silhouette Foresta di Pini Nordici -->
+    <g fill="#04070c">
+      <polygon points="60,780 95,540 130,780"/>
+      <polygon points="140,810 185,510 230,810"/>
+      <polygon points="240,790 275,580 310,790"/>
+      <polygon points="1120,800 1165,520 1210,800"/>
+      <polygon points="1220,820 1270,490 1320,820"/>
+      <polygon points="1330,790 1370,560 1410,790"/>
+    </g>
+  </svg>
+</div>
+<div class="metal-mesh-overlay" aria-hidden="true"></div>
+
+<header id="appHeader"></header>
+<main class="container" id="appMain"></main>
+
+<!-- Modal Nuova Fase / Cartella -->
+<div class="modal-backdrop" id="modalPhase">
+  <div class="steel-plate modal-shell">
+    <div class="steel-plate-inner modal-inner">
+      <h3>Nuova Fase / Protocollo</h3>
+      <input type="text" id="inputPhaseTitle" class="modal-input" placeholder="Es. Fase Forza, Ipertrofia, Strongman..." />
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeModal('modalPhase')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveNewPhase()">Forgia Fase</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nuova Scheda Giornaliera -->
+<div class="modal-backdrop" id="modalWorkout">
+  <div class="steel-plate modal-shell">
+    <div class="steel-plate-inner modal-inner">
+      <h3>Nuova Scheda Allenamento</h3>
+      <select id="inputWorkoutDay" class="modal-input">
+        <option value="Lunedì">Lunedì</option>
+        <option value="Martedì">Martedì</option>
+        <option value="Mercoledì">Mercoledì</option>
+        <option value="Giovedì">Giovedì</option>
+        <option value="Venerdì">Venerdì</option>
+        <option value="Sabato">Sabato</option>
+        <option value="Domenica">Domenica</option>
+        <option value="Extra">Sessione Extra</option>
+      </select>
+      <input type="text" id="inputWorkoutTitle" class="modal-input" placeholder="Titolo (es. Spinta & Petto)" />
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeModal('modalWorkout')">Annulla</button>
+        <button class="btn btn-primary" onclick="saveNewWorkout()">Crea Scheda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Generatore Smart AI Parser -->
+<div class="modal-backdrop" id="modalSmart">
+  <div class="steel-plate modal-shell">
+    <div class="steel-plate-inner modal-inner">
+      <h3>⚡ Smart Forge Parser</h3>
+      <div id="smartProfileSelectorWrap"></div>
+      <input type="text" id="smartPhaseTitle" class="modal-input" placeholder="Nome Fase (es. Protocollo Nordico)" />
+      <input type="text" id="smartWorkoutTitle" class="modal-input" placeholder="Titolo Scheda (es. Upper Body)" />
+      <select id="smartWorkoutDay" class="modal-input">
+        <option value="Lunedì">Lunedì</option>
+        <option value="Martedì">Martedì</option>
+        <option value="Mercoledì">Mercoledì</option>
+        <option value="Giovedì">Giovedì</option>
+        <option value="Venerdì">Venerdì</option>
+        <option value="Sabato">Sabato</option>
+        <option value="Domenica">Domenica</option>
+      </select>
+      <textarea id="smartRawText" class="modal-input" style="min-height:110px;" placeholder="Incolla esercizi in testo libero:&#10;Panca piana 4x8 70kg rec 90&#10;Squat 4x10 90kg rec 120&#10;Plank 3x60 rec 45"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeModal('modalSmart')">Annulla</button>
+        <button class="btn btn-primary" onclick="runSmartParser()">Genera Scheda</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================================================
+  // CONFIGURAZIONE SUPABASE CLOUD
+  // ==========================================================================
+  const SUPABASE_URL = "https://eaaikkyepvruddkfnbsp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_LRgRC3HxBDQ6Kql8Z4eoyg_COg0y3_e";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const ACCENT_COLORS = ["#0284c7", "#00b4d8", "#334155", "#0f766e", "#b91c1c", "#d97706"];
+  const DAYS_ORDER = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+
+  // ==========================================================================
+  // DIZIONARIO ESERCIZI ALLENATO (SMART PARSER V2)
+  // ==========================================================================
+  const EXERCISE_DB = [
+    { name: "Panca Piana Bilanciere", keywords: ["panca", "panca piana", "bench", "chest press", "petto"], usesWeight: true, defaultRest: "90 sec", tips: "Scapole addotte, piedi saldi a terra, controllo in discesa." },
+    { name: "Piegamenti sulle braccia", keywords: ["piegamenti", "flessioni", "push up", "pushup", "push-up"], usesWeight: false, defaultRest: "60 sec", tips: "Corpo rigido in linea, gomiti a 45°." },
+    { name: "Squat Bilanciere", keywords: ["squat", "accosciata", "back squat", "front squat", "gambe"], usesWeight: true, defaultRest: "120 sec", tips: "Talloni piantati, ginocchia in linea con le punte, core attivo." },
+    { name: "Affondi", keywords: ["affondi", "affondo", "lunge", "bulgari"], usesWeight: true, defaultRest: "60 sec", tips: "Busto eretto, angoli a 90° in affondo." },
+    { name: "Stacco da Terra (Deadlift)", keywords: ["stacco", "stacchi", "deadlift", "rumeno", "rdl"], usesWeight: true, defaultRest: "120 sec", tips: "Bilanciere aderente alle tibie, schiena neutra, spinta dai talloni." },
+    { name: "Trazioni alla Sbarra", keywords: ["trazioni", "trazione", "pull up", "pullup", "chin up", "sbarra"], usesWeight: false, defaultRest: "90 sec", tips: "Tira il petto verso la sbarra senza slanci." },
+    { name: "Lat Machine", keywords: ["lat", "lat machine", "pulldown", "dorsali"], usesWeight: true, defaultRest: "75 sec", tips: "Guida la barra al petto alto abbassando le spalle." },
+    { name: "Rematore", keywords: ["rematore", "row", "pulley", "dorso"], usesWeight: true, defaultRest: "75 sec", tips: "Schiena piatta, contrai le scapole al picco." },
+    { name: "Military Press / Spalle", keywords: ["military", "lento avanti", "spalle", "shoulder press", "alzate"], usesWeight: true, defaultRest: "90 sec", tips: "Glutei e addome contratti per stabilizzare la zona lombare." },
+    { name: "Curl Bicipiti", keywords: ["curl", "bicipiti", "bicipite", "hammer", "martello"], usesWeight: true, defaultRest: "60 sec", tips: "Gomiti bloccati ai fianchi, zero oscillazioni." },
+    { name: "French Press / Tricipiti", keywords: ["tricipiti", "tricipite", "french press", "pushdown", "dip"], usesWeight: true, defaultRest: "60 sec", tips: "Gomiti stretti, estensione completa." },
+    { name: "Plank Addominale", keywords: ["plank", "isometria", "core"], usesWeight: false, defaultRest: "45 sec", tips: "Bacino in retroversione, massima tensione addominale." },
+    { name: "Crunch / Addominali", keywords: ["crunch", "addominali", "addome", "sit up"], usesWeight: false, defaultRest: "45 sec", tips: "Contrai l'addome sollevando le scapole senza tirare il collo." }
+  ];
+
+  const WEIGHT_HINTS = ["bilanciere", "manubri", "manubrio", "kettlebell", "macchina", "cavi", "leg press", "leg extension", "leg curl", "calf", "croci"];
+
+  function matchExerciseSmart(rawName) {
+    const lower = rawName.toLowerCase();
+    for (const item of EXERCISE_DB) {
+      if (item.keywords.some(kw => lower.includes(kw))) return item;
     }
-
-    (function generateAppIcon() {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 512, 512);
-        grad.addColorStop(0, "#007aff");
-        grad.addColorStop(1, "#0f172a");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(156, 240, 200, 32);
-        ctx.beginPath();
-        ctx.roundRect(118, 175, 38, 162, 12);
-        ctx.roundRect(80, 202, 30, 108, 10);
-        ctx.roundRect(356, 175, 38, 162, 12);
-        ctx.roundRect(402, 202, 30, 108, 10);
-        ctx.fill();
-        const link = document.getElementById("apple-touch-icon");
-        if (link) link.href = canvas.toDataURL("image/png");
-      } catch (e) {}
-    })();
-
-    const EXERCISE_DB = [
-      { name: "Panca Piana Bilanciere", keywords: ["panca", "panca piana", "bench", "chest press", "petto"], usesWeight: true, defaultRest: "90 sec", animType: "bench", tips: "Scapole addotte e abbassate, piedi ben piantati a terra, scendi fino a sfiorare il petto." },
-      { name: "Piegamenti sulle braccia (Push-up)", keywords: ["piegamenti", "flessioni", "push up", "pushup", "push-up"], usesWeight: false, defaultRest: "60 sec", animType: "pushup", tips: "Corpo in linea come una tavola, gomiti a circa 45° rispetto al busto, addome contratto." },
-      { name: "Squat", keywords: ["squat", "accosciata", "back squat", "front squat", "gambe"], usesWeight: true, defaultRest: "90 sec", animType: "squat", tips: "Talloni ben appoggiati, ginocchia in linea con le punte dei piedi, schiena neutra." },
-      { name: "Affondi", keywords: ["affondi", "affondo", "lunge", "lunges", "bulgari"], usesWeight: true, defaultRest: "60 sec", animType: "squat", tips: "Passo ampio, busto eretto, scendi fino a formare due angoli di 90° con le ginocchia." },
-      { name: "Stacco da Terra (Deadlift)", keywords: ["stacco", "stacchi", "deadlift", "rumeno", "rdl"], usesWeight: true, defaultRest: "120 sec", animType: "squat", tips: "Bilanciere vicino alle tibie, schiena piatta, spingi con i talloni attivando glutei e femorali." },
-      { name: "Trazioni alla Sbarra (Pull-up)", keywords: ["trazioni", "trazione", "pull up", "pullup", "chin up", "sbarra"], usesWeight: false, defaultRest: "90 sec", animType: "press", tips: "Parti a braccia distese, porta il petto verso la sbarra senza slanciare le gambe." },
-      { name: "Lat Machine", keywords: ["lat", "lat machine", "pulldown", "dorsali"], usesWeight: true, defaultRest: "75 sec", animType: "press", tips: "Tira la sbarra verso la parte alta del petto guidando il movimento con i gomiti." },
-      { name: "Rematore con Manubrio / Bilanciere", keywords: ["rematore", "row", "pulley", "dorso"], usesWeight: true, defaultRest: "75 sec", animType: "curl", tips: "Busto inclinato a 45°, schiena dritta, porta il peso verso l'ombelico stringendo le scapole." },
-      { name: "Military Press / Lento Avanti", keywords: ["military", "lento avanti", "spalle", "shoulder press", "alzate"], usesWeight: true, defaultRest: "90 sec", animType: "press", tips: "Addome e glutei contratti per non inarcare la zona lombare, spingi sopra la testa." },
-      { name: "Curl Bicipiti", keywords: ["curl", "bicipiti", "bicipite", "hammer", "martello"], usesWeight: true, defaultRest: "60 sec", animType: "curl", tips: "Gomiti fermi lungo i fianchi, sali controllato senza dondolare con la schiena." },
-      { name: "French Press / Pushdown Tricipiti", keywords: ["tricipiti", "tricipite", "french press", "pushdown", "dip"], usesWeight: true, defaultRest: "60 sec", animType: "curl", tips: "Tieni i gomiti stretti e fermi, estendi completamente l'avambraccio." },
-      { name: "Plank Addominale", keywords: ["plank", "isometria", "core"], usesWeight: false, defaultRest: "45 sec", animType: "plank", tips: "Gomiti sotto le spalle, bacino in retroversione, respira lentamente senza cedere con i fianchi." },
-      { name: "Crunch / Addominali", keywords: ["crunch", "addominali", "addome", "sit up", "situp"], usesWeight: false, defaultRest: "45 sec", animType: "plank", tips: "Solleva solo le spalle da terra contraendo l'addome, senza tirare il collo con le mani." }
-    ];
-
-    const WEIGHT_HINTS = ["bilanciere", "manubri", "manubrio", "kettlebell", "macchina", "machine", "cavi", "cavo", "leg press", "leg extension", "leg curl", "calf", "polpacci", "croci"];
-    const DAYS_OF_WEEK = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica", "Altro"];
-    const COLORS = ["#007aff", "#34c759", "#ff2d55", "#ff9500", "#af52de", "#5ac8fa"];
-
-    function findExerciseProfile(rawName) {
-      const lower = String(rawName || "").toLowerCase();
-      for (const item of EXERCISE_DB) {
-        if (item.keywords.some((kw) => lower.includes(kw))) return item;
-      }
-      const hasWeightHint = WEIGHT_HINTS.some((w) => lower.includes(w));
-      const formatted = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : "Esercizio";
-      return { name: formatted, usesWeight: hasWeightHint, defaultRest: "60 sec", animType: "press", tips: "" };
-    }
-
-    function getExerciseAnimationSVG(animType) {
-      const animations = {
-        squat: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="125" x2="210" y2="125" class="floor"/><g class="anim-squat"><circle cx="120" cy="30" r="11" class="fig"/><line x1="80" y1="46" x2="160" y2="46" class="bar"/><line x1="120" y1="41" x2="120" y2="82" class="fig"/><polyline points="120,82 95,102 105,123" class="fig"/><polyline points="120,82 145,102 135,123" class="fig"/></g></svg>`,
-        bench: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="50" y1="112" x2="190" y2="112" class="floor"/><rect x="65" y="92" width="100" height="10" rx="4" fill="#6e6e73"/><circle cx="75" cy="80" r="10" class="fig"/><line x1="85" y1="85" x2="155" y2="85" class="fig"/><g class="anim-press"><line x1="95" y1="58" x2="135" y2="58" class="bar"/><line x1="115" y1="85" x2="115" y2="58" class="fig"/></g></svg>`,
-        press: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="40" y1="128" x2="200" y2="128" class="floor"/><circle cx="120" cy="46" r="10" class="fig"/><line x1="120" y1="56" x2="120" y2="94" class="fig"/><line x1="120" y1="94" x2="108" y2="126" class="fig"/><line x1="120" y1="94" x2="132" y2="126" class="fig"/><g class="anim-press"><line x1="82" y1="54" x2="158" y2="54" class="bar"/><polyline points="95,54 95,66 120,66 145,66 145,54" class="fig"/></g></svg>`,
-        pushup: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="118" x2="210" y2="118" class="floor"/><g class="anim-pushup"><circle cx="68" cy="74" r="10" class="fig"/><line x1="78" y1="80" x2="185" y2="114" class="fig"/><line x1="92" y1="85" x2="92" y2="116" class="fig"/></g></svg>`,
-        curl: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="40" y1="128" x2="200" y2="128" class="floor"/><circle cx="115" cy="30" r="10" class="fig"/><line x1="115" y1="40" x2="115" y2="88" class="fig"/><line x1="115" y1="88" x2="105" y2="126" class="fig"/><line x1="115" y1="88" x2="125" y2="126" class="fig"/><line x1="115" y1="48" x2="115" y2="78" class="fig"/><g class="anim-curl"><line x1="115" y1="78" x2="148" y2="78" class="fig"/><circle cx="152" cy="78" r="6" fill="#ff9500"/></g></svg>`,
-        plank: `<svg viewBox="0 0 240 140" width="100%" height="130"><line x1="30" y1="116" x2="210" y2="116" class="floor"/><circle cx="62" cy="80" r="10" class="fig"/><line x1="72" y1="86" x2="188" y2="112" class="fig"/><polyline points="84,89 84,113 104,113" class="fig"/><ellipse cx="130" cy="99" rx="22" ry="6" fill="rgba(52,199,89,0.35)" class="anim-plank"/></svg>`
-      };
-      return animations[animType] || animations.press;
-    }
-
-    let state = {
-      loading: true,
-      session: null,
-      myProfile: null,
-      authMode: "login",
-      authError: "",
-      profiles: [],
-      phases: [],
-      workouts: [],
-      exercises: [],
-      view: "profiles",
-      profileId: null,
-      phaseId: null,
-      workoutId: null,
-      exerciseId: null,
-      modal: null,
-      selectedColor: COLORS[0],
-      uploadingVideo: false,
-      timerSeconds: 60,
-      timerRunning: false,
-      timerInterval: null
+    const usesWeight = WEIGHT_HINTS.some(w => lower.includes(w));
+    return {
+      name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
+      usesWeight,
+      defaultRest: "60 sec",
+      tips: ""
     };
+  }
 
-    let saveTimers = {};
-    function debounceSave(key, fn) {
-      clearTimeout(saveTimers[key]);
-      saveTimers[key] = setTimeout(fn, 500);
-    }
+  // ==========================================================================
+  // STATO APPLICAZIONE
+  // ==========================================================================
+  let appState = {
+    user: null,
+    myProfile: null,
+    profiles: [],
+    phases: [],
+    workouts: [],
+    exercises: [],
+    view: "loading", // loading | auth | home | phases | calendar | exercises | exerciseDetail
+    selectedProfileId: null,
+    selectedPhaseId: null,
+    selectedWorkoutId: null,
+    selectedExerciseId: null,
+    authMode: "login",
+    signupColor: ACCENT_COLORS[0]
+  };
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+  let timerInterval = null;
+  let timerRemaining = 60;
+  let timerRunning = false;
 
-    function stopTimer() {
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-      state.timerRunning = false;
-    }
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {}
-    }
-
-    function parseRestSeconds(restText) {
-      const match = String(restText || "").match(/\d+/);
-      if (!match) return 60;
-      const val = parseInt(match[0], 10);
-      if (String(restText).toLowerCase().includes("min") && val <= 10) return val * 60;
-      return val > 0 ? val : 60;
-    }
-
-    function formatSeconds(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function isAdmin() {
-      return state.myProfile && state.myProfile.role === "admin";
-    }
-
-    function getCurrentProfile() {
-      return state.profiles.find((p) => p.id === state.profileId) || state.myProfile;
-    }
-
-    function getCurrentPhase() {
-      return state.phases.find((ph) => ph.id === state.phaseId);
-    }
-
-    function getCurrentWorkout() {
-      return state.workouts.find((w) => w.id === state.workoutId);
-    }
-
-    function getCurrentExercise() {
-      return state.exercises.find((e) => e.id === state.exerciseId);
-    }
-
-    function withTimeout(promise, ms = 5000) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout connessione")), ms))
-      ]);
-    }
-
-    // --- Caricamento Dati da Supabase con protezione anti-blocco ---
-    async function bootstrapSession() {
-      state.loading = true;
+  // ==========================================================================
+  // INIZIALIZZAZIONE & AUTENTICAZIONE
+  // ==========================================================================
+  async function initApp() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && session.user) {
+      await handleAuthenticatedUser(session.user);
+    } else {
+      appState.view = "auth";
       render();
+    }
+  }
 
-      try {
-        if (!sb) {
-          throw new Error("Libreria Supabase non caricata. Controlla la connessione Internet e ricarica.");
-        }
+  async function handleAuthenticatedUser(user) {
+    appState.user = user;
+    const { data: profileData, error } = await sb
+      .from("profiles")
+      .select("*")
+      .eq("user_id", user.id)
+      .single();
 
-        const res = await withTimeout(sb.auth.getSession(), 5000);
-        const session = res?.data?.session || null;
-        state.session = session;
-
-        if (!session) {
-          state.loading = false;
-          render();
-          return;
-        }
-
-        let { data: profilesData, error: profErr } = await withTimeout(
-          sb.from("profiles").select("*").order("created_at", { ascending: true }),
-          5000
-        );
-
-        if (profErr) {
-          state.authError = "Errore lettura profili: " + profErr.message;
-        }
-
-        state.profiles = profilesData || [];
-        state.myProfile = state.profiles.find((p) => p.user_id === session.user.id) || state.profiles[0] || null;
-
-        // Se l'utente si era registrato prima della creazione delle tabelle, crea ora il suo profilo
-        if (!state.myProfile) {
-          const fallbackName = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split("@")[0];
-          const { data: createdProf } = await sb
-            .from("profiles")
-            .insert({
-              user_id: session.user.id,
-              email: session.user.email,
-              name: fallbackName,
-              color: "#007aff",
-              role: "user"
-            })
-            .select()
-            .single();
-
-          if (createdProf) {
-            state.profiles = [createdProf];
-            state.myProfile = createdProf;
-          }
-        }
-
-        if (state.myProfile) {
-          if (isAdmin()) {
-            state.view = "profiles";
-          } else {
-            state.profileId = state.myProfile.id;
-            await loadPhases(state.myProfile.id);
-            state.view = "phases";
-          }
-        }
-      } catch (err) {
-        console.error("Bootstrap fallback:", err);
-        state.session = null;
-        if (err && err.message && !err.message.includes("Timeout")) {
-          state.authError = err.message;
-        }
-      } finally {
-        state.loading = false;
-        render();
-      }
+    if (error || !profileData) {
+      appState.view = "auth";
+      render();
+      return;
     }
 
-    async function loadPhases(profileId) {
-      const { data } = await sb
-        .from("phases")
-        .select("*")
-        .eq("profile_id", profileId)
-        .order("created_at", { ascending: true });
-      state.phases = data || [];
-    }
+    appState.myProfile = profileData;
 
-    async function loadWorkouts(phaseId) {
-      const { data } = await sb
-        .from("workouts")
-        .select("*")
-        .eq("phase_id", phaseId)
-        .order("created_at", { ascending: true });
-      state.workouts = data || [];
+    if (profileData.role === "admin") {
+      await loadAllProfiles();
+      appState.view = "home";
+    } else {
+      appState.profiles = [profileData];
+      await openProfile(profileData.id);
+      return;
     }
+    render();
+  }
 
-    async function loadExercises(workoutId) {
-      const { data } = await sb
-        .from("exercises")
-        .select("*")
-        .eq("workout_id", workoutId)
-        .order("position", { ascending: true })
-        .order("created_at", { ascending: true });
-      state.exercises = data || [];
-    }
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value.trim();
+    const statusEl = document.getElementById("authStatus");
+    statusEl.textContent = "Connessione al server...";
 
-    // --- Autenticazione ---
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      state.authError = "";
-      if (!sb) {
-        state.authError = "Connessione al database non disponibile. Ricarica la pagina.";
-        render();
+    if (appState.authMode === "login") {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        statusEl.textContent = "Errore accesso: " + error.message;
         return;
       }
-
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-
-      if (state.authMode === "login") {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          state.authError = "Credenziali non valide: " + error.message;
-          render();
-          return;
-        }
-        await bootstrapSession();
-      } else {
-        const name = document.getElementById("auth-name").value.trim();
-        if (!name) {
-          state.authError = "Inserisci il tuo nome.";
-          render();
-          return;
-        }
-        const { error } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name, color: state.selectedColor }
-          }
-        });
-        if (error) {
-          state.authError = "Errore registrazione: " + error.message;
-          render();
-          return;
-        }
-        await bootstrapSession();
+      await handleAuthenticatedUser(data.user);
+    } else {
+      const name = document.getElementById("authName").value.trim();
+      if (!name) {
+        statusEl.textContent = "Inserisci il tuo nome guerriero.";
+        return;
       }
-    }
-
-    async function handleLogout() {
-      stopTimer();
-      if (sb) await sb.auth.signOut();
-      state.session = null;
-      state.myProfile = null;
-      state.profiles = [];
-      state.phases = [];
-      state.workouts = [];
-      state.exercises = [];
-      state.view = "profiles";
-      render();
-    }
-
-    // --- Navigazione ---
-    async function goHome() {
-      stopTimer();
-      state.profileId = null;
-      state.phaseId = null;
-      state.workoutId = null;
-      state.exerciseId = null;
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
-      state.profiles = data || [];
-      state.view = "profiles";
-      render();
-    }
-
-    async function openProfile(id) {
-      stopTimer();
-      state.profileId = id;
-      state.phaseId = null;
-      await loadPhases(id);
-      state.view = "phases";
-      render();
-    }
-
-    async function openPhase(id) {
-      stopTimer();
-      state.phaseId = id;
-      state.workoutId = null;
-      await loadWorkouts(id);
-      state.view = "workouts";
-      render();
-    }
-
-    async function backToPhases() {
-      stopTimer();
-      state.phaseId = null;
-      await loadPhases(state.profileId);
-      state.view = "phases";
-      render();
-    }
-
-    async function openWorkout(id) {
-      stopTimer();
-      state.workoutId = id;
-      state.exerciseId = null;
-      await loadExercises(id);
-      state.view = "workoutDetail";
-      render();
-    }
-
-    async function backToWorkouts() {
-      stopTimer();
-      state.workoutId = null;
-      await loadWorkouts(state.phaseId);
-      state.view = "workouts";
-      render();
-    }
-
-    function openExercise(id) {
-      stopTimer();
-      state.exerciseId = id;
-      const ex = getCurrentExercise();
-      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
-      state.view = "exerciseDetail";
-      render();
-    }
-
-    async function backToWorkoutDetail() {
-      stopTimer();
-      state.exerciseId = null;
-      await loadExercises(state.workoutId);
-      state.view = "workoutDetail";
-      render();
-    }
-
-    // --- Modali & Azioni Database ---
-    function openModal(type) {
-      state.modal = type;
-      state.selectedColor = COLORS[0];
-      render();
-    }
-
-    function closeModal() {
-      state.modal = null;
-      render();
-    }
-
-    function selectColor(c) {
-      state.selectedColor = c;
-      render();
-    }
-
-    async function createPhase() {
-      const title = (document.getElementById("modal-phase-title")?.value || "").trim();
-      if (!title) return;
-      const { data, error } = await sb
-        .from("phases")
-        .insert({ profile_id: state.profileId, title })
-        .select()
-        .single();
-      if (!error && data) {
-        state.phases.push(data);
-      }
-      state.modal = null;
-      render();
-    }
-
-    async function deletePhase(id) {
-      if (!confirm("Eliminare questa fase e tutte le schede al suo interno?")) return;
-      await sb.from("phases").delete().eq("id", id);
-      state.phases = state.phases.filter((ph) => ph.id !== id);
-      state.view = "phases";
-      render();
-    }
-
-    async function createWorkout() {
-      const title = (document.getElementById("modal-workout-title")?.value || "").trim();
-      const day = document.getElementById("modal-workout-day")?.value || "Lunedì";
-      if (!title) return;
-      const { data, error } = await sb
-        .from("workouts")
-        .insert({ phase_id: state.phaseId, title, day_of_week: day })
-        .select()
-        .single();
-      if (!error && data) {
-        state.workouts.push(data);
-      }
-      state.modal = null;
-      render();
-    }
-
-    async function deleteWorkout(id) {
-      if (!confirm("Eliminare questa scheda?")) return;
-      await sb.from("workouts").delete().eq("id", id);
-      state.workouts = state.workouts.filter((w) => w.id !== id);
-      state.view = "workouts";
-      render();
-    }
-
-    function updateWorkoutField(field, value) {
-      const w = getCurrentWorkout();
-      if (!w) return;
-      w[field] = value;
-      debounceSave("workout_" + w.id, async () => {
-        await sb.from("workouts").update({ [field]: value }).eq("id", w.id);
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { name, color: appState.signupColor } }
       });
-    }
-
-    async function addExercise() {
-      const { data, error } = await sb
-        .from("exercises")
-        .insert({
-          workout_id: state.workoutId,
-          name: "Nuovo Esercizio",
-          sets: "3",
-          reps: "12",
-          weight: "",
-          uses_weight: true,
-          rest: "60 sec",
-          notes: "",
-          position: state.exercises.length
-        })
-        .select()
-        .single();
-      if (!error && data) {
-        state.exercises.push(data);
-        openExercise(data.id);
-      }
-    }
-
-    function updateExerciseField(field, value) {
-      const ex = getCurrentExercise();
-      if (!ex) return;
-      ex[field] = value;
-      if (field === "rest" && !state.timerRunning) {
-        state.timerSeconds = parseRestSeconds(value);
-        const disp = document.getElementById("timer-display");
-        if (disp) disp.textContent = formatSeconds(state.timerSeconds);
-      }
-      debounceSave("ex_" + ex.id, async () => {
-        await sb.from("exercises").update({ [field]: value }).eq("id", ex.id);
-      });
-    }
-
-    async function enableWeightForExercise() {
-      const ex = getCurrentExercise();
-      if (!ex) return;
-      ex.uses_weight = true;
-      await sb.from("exercises").update({ uses_weight: true }).eq("id", ex.id);
-      render();
-    }
-
-    async function deleteExercise(id) {
-      if (!confirm("Eliminare questo esercizio?")) return;
-      await sb.from("exercises").delete().eq("id", id);
-      state.exercises = state.exercises.filter((e) => e.id !== id);
-      backToWorkoutDetail();
-    }
-
-    // --- Caricamento Video su Cloud Supabase Storage ---
-    async function handleVideoFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const ex = getCurrentExercise();
-      if (!ex) return;
-
-      state.uploadingVideo = true;
-      render();
-
-      const ext = file.name.split(".").pop() || "mp4";
-      const filePath = `${state.session.user.id}/${ex.id}_${Date.now()}.${ext}`;
-
-      const { error: uploadError } = await sb.storage
-        .from("workout-videos")
-        .upload(filePath, file, { upsert: true });
-
-      if (uploadError) {
-        alert("Errore caricamento video: " + uploadError.message);
-        state.uploadingVideo = false;
-        render();
+      if (error) {
+        statusEl.textContent = "Errore registrazione: " + error.message;
         return;
       }
+      if (data.user) {
+        statusEl.textContent = "Profilo forgiato! Accesso in corso...";
+        setTimeout(() => handleAuthenticatedUser(data.user), 700);
+      }
+    }
+  }
 
-      const { data: urlData } = sb.storage.from("workout-videos").getPublicUrl(filePath);
-      ex.video_url = urlData.publicUrl;
-      await sb.from("exercises").update({ video_url: ex.video_url }).eq("id", ex.id);
+  async function logout() {
+    stopTimer();
+    await sb.auth.signOut();
+    appState.user = null;
+    appState.myProfile = null;
+    appState.view = "auth";
+    render();
+  }
 
-      state.uploadingVideo = false;
-      render();
+  // ==========================================================================
+  // DATA LAYER SUPABASE
+  // ==========================================================================
+  async function loadAllProfiles() {
+    const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: true });
+    appState.profiles = data || [];
+  }
+
+  async function openProfile(profileId) {
+    stopTimer();
+    appState.selectedProfileId = profileId;
+    const { data } = await sb.from("phases").select("*").eq("profile_id", profileId).order("created_at", { ascending: true });
+    appState.phases = data || [];
+    appState.view = "phases";
+    render();
+  }
+
+  async function openPhase(phaseId) {
+    stopTimer();
+    appState.selectedPhaseId = phaseId;
+    const { data } = await sb.from("workouts").select("*").eq("phase_id", phaseId).order("created_at", { ascending: true });
+    appState.workouts = data || [];
+    appState.view = "calendar";
+    render();
+  }
+
+  async function openWorkout(workoutId) {
+    stopTimer();
+    appState.selectedWorkoutId = workoutId;
+    const { data } = await sb.from("exercises").select("*").eq("workout_id", workoutId).order("position", { ascending: true });
+    appState.exercises = data || [];
+    appState.view = "exercises";
+    render();
+  }
+
+  function openExercise(exerciseId) {
+    stopTimer();
+    appState.selectedExerciseId = exerciseId;
+    const ex = appState.exercises.find(e => e.id === exerciseId);
+    const parsed = parseInt((ex && ex.rest) ? ex.rest.replace(/\D/g, "") : "60", 10);
+    timerRemaining = parsed > 0 ? parsed : 60;
+    appState.view = "exerciseDetail";
+    render();
+  }
+
+  // --- CRUD Fasi ---
+  function openPhaseModal() {
+    document.getElementById("inputPhaseTitle").value = "";
+    document.getElementById("modalPhase").classList.add("open");
+  }
+
+  async function saveNewPhase() {
+    const title = document.getElementById("inputPhaseTitle").value.trim();
+    if (!title) return;
+    await sb.from("phases").insert({ profile_id: appState.selectedProfileId, title });
+    closeModal("modalPhase");
+    await openProfile(appState.selectedProfileId);
+  }
+
+  async function deletePhase(e, phaseId) {
+    e.stopPropagation();
+    if (!confirm("Eliminare questa fase e tutte le relative schede?")) return;
+    await sb.from("phases").delete().eq("id", phaseId);
+    await openProfile(appState.selectedProfileId);
+  }
+
+  // --- CRUD Schede ---
+  function openWorkoutModal(defaultDay = "Lunedì") {
+    document.getElementById("inputWorkoutTitle").value = "";
+    document.getElementById("inputWorkoutDay").value = defaultDay;
+    document.getElementById("modalWorkout").classList.add("open");
+  }
+
+  async function saveNewWorkout() {
+    const title = document.getElementById("inputWorkoutTitle").value.trim();
+    const day_of_week = document.getElementById("inputWorkoutDay").value;
+    if (!title) return;
+    await sb.from("workouts").insert({ phase_id: appState.selectedPhaseId, day_of_week, title });
+    closeModal("modalWorkout");
+    await openPhase(appState.selectedPhaseId);
+  }
+
+  async function deleteWorkout(e, workoutId) {
+    e.stopPropagation();
+    if (!confirm("Eliminare questa scheda?")) return;
+    await sb.from("workouts").delete().eq("id", workoutId);
+    await openPhase(appState.selectedPhaseId);
+  }
+
+  async function updateWorkoutField(field, val) {
+    const w = appState.workouts.find(x => x.id === appState.selectedWorkoutId);
+    if (!w) return;
+    w[field] = val;
+    if (field === "title") {
+      const h = document.getElementById("headerTitle");
+      if (h) h.textContent = val || "SCHEDA";
+    }
+    await sb.from("workouts").update({ [field]: val }).eq("id", w.id);
+  }
+
+  // --- CRUD Esercizi ---
+  async function addExercise() {
+    const pos = appState.exercises.length;
+    const { data } = await sb.from("exercises").insert({
+      workout_id: appState.selectedWorkoutId,
+      name: "Nuovo Esercizio",
+      sets: "4",
+      reps: "10",
+      weight: "",
+      uses_weight: true,
+      rest: "60 sec",
+      notes: "",
+      position: pos
+    }).select().single();
+
+    if (data) {
+      appState.exercises.push(data);
+      openExercise(data.id);
+    }
+  }
+
+  async function moveExercise(e, index, dir) {
+    e.stopPropagation();
+    const target = index + dir;
+    if (target < 0 || target >= appState.exercises.length) return;
+    const arr = appState.exercises;
+    [arr[index], arr[target]] = [arr[target], arr[index]];
+    render();
+    for (let i = 0; i < arr.length; i++) {
+      arr[i].position = i;
+      await sb.from("exercises").update({ position: i }).eq("id", arr[i].id);
+    }
+  }
+
+  async function deleteExercise(e, exId) {
+    e.stopPropagation();
+    if (!confirm("Eliminare questo esercizio?")) return;
+    await sb.from("exercises").delete().eq("id", exId);
+    await openWorkout(appState.selectedWorkoutId);
+  }
+
+  let fieldSaveTimeout = null;
+  function updateExerciseField(field, val) {
+    const ex = appState.exercises.find(x => x.id === appState.selectedExerciseId);
+    if (!ex) return;
+    ex[field] = val;
+
+    if (field === "name") {
+      const h = document.getElementById("headerTitle");
+      if (h) h.textContent = val || "ESERCIZIO";
+    }
+    if (field === "rest") {
+      const parsed = parseInt(val.replace(/\D/g, ""), 10);
+      if (parsed > 0 && !timerRunning) {
+        timerRemaining = parsed;
+        updateTimerUI();
+      }
     }
 
-    async function removeExerciseVideo() {
-      const ex = getCurrentExercise();
-      if (!ex) return;
-      ex.video_url = null;
-      await sb.from("exercises").update({ video_url: null }).eq("id", ex.id);
-      render();
+    clearTimeout(fieldSaveTimeout);
+    fieldSaveTimeout = setTimeout(async () => {
+      await sb.from("exercises").update({ [field]: val }).eq("id", ex.id);
+    }, 350);
+  }
+
+  // --- Video Cloud (Supabase Storage) ---
+  async function handleVideoUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const ex = appState.exercises.find(x => x.id === appState.selectedExerciseId);
+    const statusEl = document.getElementById("videoStatus");
+    if (statusEl) statusEl.textContent = "CARICAMENTO NEL CLOUD IN CORSO...";
+
+    const ext = file.name.split(".").pop() || "mp4";
+    const filePath = `${ex.id}_${Date.now()}.${ext}`;
+
+    const { error: upErr } = await sb.storage.from("workout-videos").upload(filePath, file, { upsert: true });
+    if (upErr) {
+      alert("Errore caricamento video: " + upErr.message);
+      return;
     }
 
-    // --- Smart Coach ---
-    async function generateSmartWorkout() {
-      const targetProfileId = document.getElementById("smart-profile")?.value || state.profileId;
-      const phaseTitle = (document.getElementById("smart-phase")?.value || "").trim() || "Schede Smart";
-      const title = (document.getElementById("smart-title")?.value || "").trim() || "Allenamento A";
-      const day = document.getElementById("smart-day")?.value || "Lunedì";
-      const rawText = (document.getElementById("smart-text")?.value || "").trim();
+    const { data: pubData } = sb.storage.from("workout-videos").getPublicUrl(filePath);
+    ex.video_url = pubData.publicUrl;
+    await sb.from("exercises").update({ video_url: ex.video_url }).eq("id", ex.id);
+    render();
+  }
 
-      if (!rawText || !targetProfileId) {
-        alert("Inserisci almeno un esercizio!");
-        return;
-      }
+  async function removeCurrentVideo() {
+    const ex = appState.exercises.find(x => x.id === appState.selectedExerciseId);
+    if (!ex || !ex.video_url) return;
+    const pathParts = ex.video_url.split("/workout-videos/");
+    if (pathParts[1]) {
+      await sb.storage.from("workout-videos").remove([pathParts[1]]);
+    }
+    ex.video_url = null;
+    await sb.from("exercises").update({ video_url: null }).eq("id", ex.id);
+    render();
+  }
 
-      let { data: existingPhases } = await sb
-        .from("phases")
-        .select("*")
-        .eq("profile_id", targetProfileId)
-        .ilike("title", phaseTitle);
+  // ==========================================================================
+  // SMART FORGE PARSER (GENERATORE RAPIDO SCHEDE)
+  // ==========================================================================
+  function openSmartModal() {
+    const wrap = document.getElementById("smartProfileSelectorWrap");
+    if (appState.myProfile.role === "admin") {
+      wrap.innerHTML = `
+        <select id="smartTargetProfile" class="modal-input">
+          ${appState.profiles.map(p => `<option value="${p.id}" ${p.id === appState.selectedProfileId ? "selected" : ""}>Guerriero: ${escapeHtml(p.name)}</option>`).join("")}
+        </select>
+      `;
+    } else {
+      wrap.innerHTML = `<input type="hidden" id="smartTargetProfile" value="${appState.myProfile.id}" />`;
+    }
+    document.getElementById("smartPhaseTitle").value = "";
+    document.getElementById("smartWorkoutTitle").value = "";
+    document.getElementById("smartRawText").value = "";
+    document.getElementById("modalSmart").classList.add("open");
+  }
 
-      let phase = existingPhases && existingPhases[0];
-      if (!phase) {
-        const { data: newPhase } = await sb
-          .from("phases")
-          .insert({ profile_id: targetProfileId, title: phaseTitle })
-          .select()
-          .single();
-        phase = newPhase;
-      }
+  async function runSmartParser() {
+    const targetProfileId = document.getElementById("smartTargetProfile").value;
+    const phaseTitle = document.getElementById("smartPhaseTitle").value.trim() || "Protocollo Smart";
+    const workoutTitle = document.getElementById("smartWorkoutTitle").value.trim() || "Scheda Forgiata";
+    const dayOfWeek = document.getElementById("smartWorkoutDay").value;
+    const rawText = document.getElementById("smartRawText").value.trim();
 
-      const { data: newWorkout } = await sb
-        .from("workouts")
-        .insert({ phase_id: phase.id, title, day_of_week: day })
-        .select()
-        .single();
-
-      const lines = rawText.split(/,|\n/).filter((l) => l.trim().length > 0);
-      const rows = lines.map((line, idx) => {
-        let text = line.trim();
-        let sets = "3", reps = "10", rest = "", weight = "";
-
-        const srMatch = text.match(/(\d+)\s*[xX\*]\s*(\d+)/);
-        if (srMatch) { sets = srMatch[1]; reps = srMatch[2]; text = text.replace(srMatch[0], " "); }
-
-        const weightMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
-        if (weightMatch) { weight = weightMatch[1].replace(",", "."); text = text.replace(weightMatch[0], " "); }
-
-        const restMatch = text.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
-        if (restMatch) { rest = restMatch[1] + " " + (restMatch[2] || "sec"); text = text.replace(restMatch[0], " "); }
-
-        const cleanName = text.replace(/^[,\-\s]+|[,\-\s]+$/g, "").replace(/\s{2,}/g, " ");
-        const matched = findExerciseProfile(cleanName || "Esercizio");
-
-        return {
-          workout_id: newWorkout.id,
-          name: matched.name,
-          sets,
-          reps,
-          weight,
-          uses_weight: matched.usesWeight || Boolean(weight),
-          rest: rest || matched.defaultRest,
-          notes: matched.tips || "Generato da Smart Coach",
-          position: idx
-        };
-      });
-
-      if (rows.length > 0) {
-        await sb.from("exercises").insert(rows);
-      }
-
-      state.modal = null;
-      state.profileId = targetProfileId;
-      await loadPhases(targetProfileId);
-      await openPhase(phase.id);
+    if (!rawText) {
+      alert("Inserisci almeno un esercizio!");
+      return;
     }
 
-    // --- Timer ---
-    function toggleTimer() {
-      if (state.timerRunning) {
-        stopTimer();
-        render();
-        return;
+    // 1. Crea o trova la Fase
+    const { data: newPhase } = await sb
+      .from("phases")
+      .insert({ profile_id: targetProfileId, title: phaseTitle })
+      .select()
+      .single();
+
+    if (!newPhase) return;
+
+    // 2. Crea la Scheda nel giorno scelto
+    const { data: newWorkout } = await sb
+      .from("workouts")
+      .insert({ phase_id: newPhase.id, day_of_week: dayOfWeek, title: workoutTitle })
+      .select()
+      .single();
+
+    if (!newWorkout) return;
+
+    // 3. Analizza le righe e inserisce gli esercizi
+    const lines = rawText.split(/\n|,/).map(l => l.trim()).filter(Boolean);
+    const rowsToInsert = lines.map((line, idx) => {
+      let text = line;
+      let sets = "4";
+      let reps = "10";
+      let weight = "";
+      let rest = "";
+
+      const srMatch = text.match(/(\d+)\s*[xX\*]\s*(\d+)/);
+      if (srMatch) {
+        sets = srMatch[1];
+        reps = srMatch[2];
+        text = text.replace(srMatch[0], " ");
       }
-      state.timerRunning = true;
-      render();
-      state.timerInterval = setInterval(() => {
-        if (state.timerSeconds > 0) {
-          state.timerSeconds -= 1;
-          const disp = document.getElementById("timer-display");
-          if (disp) disp.textContent = formatSeconds(state.timerSeconds);
-        } else {
+
+      const wMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kg\b/i);
+      if (wMatch) {
+        weight = wMatch[1].replace(",", ".");
+        text = text.replace(wMatch[0], " ");
+      }
+
+      const rMatch = text.match(/(?:rec|recupero|rest)\s*[:\-]?\s*(\d+)\s*(sec|min|s|m)?/i);
+      if (rMatch) {
+        rest = rMatch[1] + " " + (rMatch[2] || "sec");
+        text = text.replace(rMatch[0], " ");
+      }
+
+      const cleanName = text.replace(/^[,\-\s]+|[,\-\s]+$/g, "").replace(/\s{2,}/g, " ");
+      const matched = matchExerciseSmart(cleanName || "Esercizio");
+
+      return {
+        workout_id: newWorkout.id,
+        name: matched.name,
+        sets,
+        reps,
+        weight,
+        uses_weight: matched.usesWeight || Boolean(weight),
+        rest: rest || matched.defaultRest,
+        notes: matched.tips,
+        position: idx
+      };
+    });
+
+    await sb.from("exercises").insert(rowsToInsert);
+    closeModal("modalSmart");
+    appState.selectedProfileId = targetProfileId;
+    appState.selectedPhaseId = newPhase.id;
+    await openWorkout(newWorkout.id);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // ==========================================================================
+  // TIMER RECUPERO
+  // ==========================================================================
+  function toggleTimer() {
+    if (timerRunning) {
+      stopTimer();
+    } else {
+      if (timerRemaining <= 0) resetTimer();
+      timerRunning = true;
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        updateTimerUI();
+        if (timerRemaining <= 0) {
           stopTimer();
-          playBeep();
-          render();
+          playWarHorn();
         }
       }, 1000);
     }
+    updateTimerUI();
+  }
 
-    function resetTimer() {
-      stopTimer();
-      const ex = getCurrentExercise();
-      state.timerSeconds = parseRestSeconds(ex ? ex.rest : "60 sec");
-      render();
+  function stopTimer() {
+    timerRunning = false;
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function resetTimer() {
+    stopTimer();
+    const ex = appState.exercises.find(x => x.id === appState.selectedExerciseId);
+    const parsed = parseInt((ex && ex.rest) ? ex.rest.replace(/\D/g, "") : "60", 10);
+    timerRemaining = parsed > 0 ? parsed : 60;
+    updateTimerUI();
+  }
+
+  function updateTimerUI() {
+    const disp = document.getElementById("timerDisplay");
+    const btn = document.getElementById("timerBtn");
+    if (disp) disp.textContent = timerRemaining + "S";
+    if (btn) btn.textContent = timerRunning ? "PAUSA" : "AVVIA";
+  }
+
+  function playWarHorn() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(146.83, ctx.currentTime); // D3 profondo
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.55);
+    } catch (e) {}
+  }
+
+  // ==========================================================================
+  // RENDERING INTERFACCIA
+  // ==========================================================================
+  function render() {
+    const header = document.getElementById("appHeader");
+    const main = document.getElementById("appMain");
+
+    if (appState.view === "loading") {
+      header.innerHTML = `<div class="header-title">JOHN'S STRENGHT</div>`;
+      main.innerHTML = `<div class="empty-state">Inizializzazione Forgia Nordica...</div>`;
+      return;
     }
 
-    // --- Rendering ---
-    function render() {
-      const root = document.getElementById("app");
-
-      if (state.loading) {
-        root.innerHTML = `<div class="empty-state" style="margin-top:80px;"><p style="font-size:18px;font-weight:700;">Caricamento John's Strenght...</p></div>`;
-        return;
-      }
-
-      if (!state.session) {
-        root.innerHTML = `
-          <div class="auth-wrapper">
-            <div style="text-align:center; margin-bottom:24px;">
-              <div style="font-size:48px; margin-bottom:8px;">🏋️</div>
-              <h1 style="font-size:28px;">John's Strenght</h1>
-              <p style="color:var(--text-secondary); margin-top:6px;">Accedi al tuo spazio di allenamento personale</p>
-            </div>
-            <div class="card">
-              <div class="auth-tabs">
-                <button type="button" class="auth-tab ${state.authMode === "login" ? "active" : ""}" onclick="state.authMode='login'; state.authError=''; render();">Accedi</button>
-                <button type="button" class="auth-tab ${state.authMode === "signup" ? "active" : ""}" onclick="state.authMode='signup'; state.authError=''; render();">Registrati</button>
-              </div>
-              ${state.authError ? `<div class="error-banner">${escapeHtml(state.authError)}</div>` : ""}
+    // --- SCHERMATA LOGIN / REGISTRAZIONE ---
+    if (appState.view === "auth") {
+      header.innerHTML = `
+        <div class="header-left">
+          <div class="header-title">JOHN'S STRENGHT</div>
+          <span class="rune-tag">VALHALLA OS</span>
+        </div>
+      `;
+      const isSignup = appState.authMode === "signup";
+      main.innerHTML = `
+        <div class="auth-wrapper">
+          <div class="auth-logo">
+            <div style="font-size:36px; color:var(--cyan-neon); text-shadow:0 0 15px var(--cyan-neon);">ᛉ ᛟ ᛉ</div>
+            <h1>JOHN'S STRENGHT</h1>
+            <p>Iron & Ice Training Protocol</p>
+          </div>
+          <div class="steel-plate">
+            <div class="steel-plate-inner" style="padding:24px;">
               <form onsubmit="handleAuthSubmit(event)">
-                ${state.authMode === "signup" ? `
-                  <div style="margin-bottom:12px;">
-                    <label class="field-label">Il tuo Nome</label>
-                    <input id="auth-name" type="text" placeholder="Es. John, Marco, Giulia..." required />
-                  </div>
-                  <label class="field-label">Scegli il tuo colore</label>
+                ${isSignup ? `
+                  <input type="text" id="authName" class="modal-input" placeholder="Nome Guerriero (es. John, Mamma...)" required />
                   <div class="color-dots">
-                    ${COLORS.map((c) => `
-                      <div class="color-dot ${state.selectedColor === c ? "selected" : ""}" style="background:${c}" onclick="selectColor('${c}')"></div>
+                    ${ACCENT_COLORS.map(c => `
+                      <div class="color-dot ${c === appState.signupColor ? "selected" : ""}" style="background:${c}" onclick="appState.signupColor='${c}'; render();"></div>
                     `).join("")}
                   </div>
                 ` : ""}
-                <div style="margin-bottom:12px;">
-                  <label class="field-label">Email</label>
-                  <input id="auth-email" type="email" placeholder="nome@esempio.it" required />
-                </div>
-                <div style="margin-bottom:18px;">
-                  <label class="field-label">Password (minimo 6 caratteri)</label>
-                  <input id="auth-password" type="password" placeholder="••••••••" minlength="6" required />
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; padding:14px;">
-                  ${state.authMode === "login" ? "Entra nell'app" : "Crea il mio account"}
+                <input type="email" id="authEmail" class="modal-input" placeholder="Email" required />
+                <input type="password" id="authPassword" class="modal-input" placeholder="Password" required />
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">
+                  ${isSignup ? "Forgia Account" : "Accedi alla Forgia"}
                 </button>
               </form>
+              <div id="authStatus" style="margin-top:12px; font-size:13px; color:var(--cyan-neon); text-align:center;"></div>
+              <div style="margin-top:18px; text-align:center; border-top:1px solid var(--iron-border); padding-top:14px;">
+                <button class="btn btn-secondary" style="width:100%;" onclick="appState.authMode='${isSignup ? "login" : "signup"}'; render();">
+                  ${isSignup ? "Hai già un account? Accedi" : "Nuovo membro? Registrati"}
+                </button>
+              </div>
             </div>
           </div>
-        `;
-        return;
-      }
+        </div>
+      `;
+      return;
+    }
 
-      if (!state.myProfile) {
-        root.innerHTML = `
-          <div class="empty-state" style="margin-top:60px;">
-            <p style="font-size:18px;font-weight:700;">Profilo non ancora pronto</p>
-            <p>${escapeHtml(state.authError || "Tocca Riprova oppure esci e registrati di nuovo.")}</p>
-            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
-              <button class="btn btn-primary" onclick="bootstrapSession()">Riprova</button>
-              <button class="btn btn-danger" onclick="handleLogout()">Esci</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (state.view === "profiles" && isAdmin()) {
-        root.innerHTML = `
-          <header>
-            <div class="header-left">
-              <h1>🏋️ John's Strenght</h1>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-secondary" onclick="openModal('smartGenerator')">⚡️ Smart</button>
-              <button class="btn btn-danger btn-icon" onclick="handleLogout()">Esci</button>
-            </div>
-          </header>
-          <div class="container">
-            <div class="section-title">Pannello Coordinatore • Membri iscritti (${state.profiles.length})</div>
-            <div class="grid-profiles">
-              ${state.profiles.map((p) => `
-                <div class="profile-card" onclick="openProfile('${p.id}')">
-                  <div class="avatar" style="background:${p.color || '#007aff'}">${escapeHtml((p.name || "?").charAt(0).toUpperCase())}</div>
-                  <div class="profile-name">${escapeHtml(p.name)}</div>
-                  <div class="profile-sub">${escapeHtml(p.email || "")}</div>
-                  <div class="role-badge">${p.role === "admin" ? "👑 Coordinatore" : "👤 Utente"}</div>
+    // --- SCHERMATA 1: PROFILI FAMIGLIA / CLAN (SOLO ADMIN) ---
+    if (appState.view === "home") {
+      header.innerHTML = `
+        <div class="header-left">
+          <div class="header-title">JOHN'S STRENGHT</div>
+          <span class="rune-tag">ADMIN</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-smart" onclick="openSmartModal()">⚡ Smart</button>
+          <button class="btn btn-secondary" onclick="logout()">Esci</button>
+        </div>
+      `;
+      main.innerHTML = `
+        <div class="section-label">Guerrieri del Clan</div>
+        <div class="grid-profiles">
+          ${appState.profiles.map(p => `
+            <div class="steel-plate profile-card" onclick="openProfile('${p.id}')">
+              <div class="steel-plate-inner">
+                <div class="runic-emblem" style="background:linear-gradient(135deg, ${p.color || '#0284c7'}, #090d14)">
+                  ${escapeHtml(p.name.charAt(0).toUpperCase())}
                 </div>
-              `).join("")}
-            </div>
-          </div>
-          ${renderModal()}
-        `;
-        return;
-      }
-
-      if (state.view === "phases") {
-        const profile = getCurrentProfile();
-        if (!profile) return;
-
-        root.innerHTML = `
-          <header>
-            <div class="header-left">
-              ${isAdmin() ? `<button class="btn btn-secondary btn-icon" onclick="goHome()">← Famiglia</button>` : ""}
-              <h1>Fasi di ${escapeHtml(profile.name)}</h1>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-secondary btn-icon" onclick="openModal('smartGenerator')">⚡️</button>
-              <button class="btn btn-primary" onclick="openModal('newPhase')">+ Fase</button>
-              ${!isAdmin() ? `<button class="btn btn-danger btn-icon" onclick="handleLogout()">Esci</button>` : ""}
-            </div>
-          </header>
-          <div class="container">
-            <div class="section-title">Cartelle di Allenamento</div>
-            ${state.phases.length === 0 ? `
-              <div class="card empty-state">
-                <p style="font-size:18px;font-weight:700;margin-bottom:6px;">Nessuna fase creata</p>
-                <p>Tocca <strong>+ Fase</strong> (es. Forza, Ipertrofia, Strongman) oppure usa <strong>⚡️</strong> per generare una scheda completa.</p>
-              </div>
-            ` : state.phases.map((ph) => `
-              <div class="card list-item" onclick="openPhase('${ph.id}')">
-                <div>
-                  <div class="item-title">📁 ${escapeHtml(ph.title)}</div>
-                  <div class="item-sub">Tocca per aprire il calendario settimanale</div>
-                </div>
-                <span style="color:var(--text-secondary);font-size:20px;">›</span>
-              </div>
-            `).join("")}
-          </div>
-          ${renderModal()}
-        `;
-        return;
-      }
-
-      if (state.view === "workouts") {
-        const phase = getCurrentPhase();
-        if (!phase) { state.view = "phases"; return render(); }
-
-        root.innerHTML = `
-          <header>
-            <div class="header-left">
-              <button class="btn btn-secondary btn-icon" onclick="backToPhases()">← Fasi</button>
-              <h1>${escapeHtml(phase.title)}</h1>
-            </div>
-            <button class="btn btn-primary" onclick="openModal('newWorkout')">+ Scheda</button>
-          </header>
-          <div class="container">
-            <div class="section-title">Calendario Settimanale</div>
-            ${state.workouts.length === 0 ? `
-              <div class="card empty-state">
-                <p style="font-size:18px;font-weight:700;margin-bottom:6px;">Nessuna scheda in questa fase</p>
-                <p>Tocca <strong>+ Scheda</strong> in alto a destra per aggiungere un giorno di allenamento.</p>
-              </div>
-            ` : state.workouts.map((w) => `
-              <div class="card list-item" onclick="openWorkout('${w.id}')">
-                <div>
-                  ${w.day_of_week ? `<div class="day-pill">📅 ${escapeHtml(w.day_of_week)}</div>` : ""}
-                  <div class="item-title">${escapeHtml(w.title)}</div>
-                </div>
-                <span style="color:var(--text-secondary);font-size:20px;">›</span>
-              </div>
-            `).join("")}
-            <div style="margin-top:32px;text-align:center;">
-              <button class="btn btn-danger" onclick="deletePhase('${phase.id}')">Elimina fase "${escapeHtml(phase.title)}"</button>
-            </div>
-          </div>
-          ${renderModal()}
-        `;
-        return;
-      }
-
-      if (state.view === "workoutDetail") {
-        const phase = getCurrentPhase();
-        const workout = getCurrentWorkout();
-        if (!workout) { state.view = "workouts"; return render(); }
-
-        root.innerHTML = `
-          <header>
-            <div class="header-left">
-              <button class="btn btn-secondary btn-icon" onclick="backToWorkouts()">← ${escapeHtml(phase ? phase.title : "Indietro")}</button>
-              <h1>${escapeHtml(workout.title)}</h1>
-            </div>
-            <button class="btn btn-primary" onclick="addExercise()">+ Esercizio</button>
-          </header>
-          <div class="container">
-            <div class="section-title">Dettagli Scheda</div>
-            <div class="card">
-              <div class="form-grid">
-                <div>
-                  <label class="field-label">Titolo scheda</label>
-                  <input type="text" value="${escapeHtml(workout.title)}" oninput="updateWorkoutField('title', this.value)" />
-                </div>
-                <div>
-                  <label class="field-label">Giorno della settimana</label>
-                  <select onchange="updateWorkoutField('day_of_week', this.value)">
-                    ${DAYS_OF_WEEK.map((d) => `<option value="${d}" ${workout.day_of_week === d ? "selected" : ""}>${d}</option>`).join("")}
-                  </select>
-                </div>
+                <div class="profile-name">${escapeHtml(p.name)}</div>
+                <div class="profile-meta">${p.role === "admin" ? "Coordinatore" : "Atleta"}</div>
               </div>
             </div>
+          `).join("")}
+        </div>
+      `;
+      return;
+    }
 
-            <div class="section-title">Esercizi (${state.exercises.length})</div>
-            ${state.exercises.length === 0 ? `
-              <div class="card empty-state">
-                <p>Nessun esercizio inserito. Tocca <strong>+ Esercizio</strong> in alto a destra.</p>
-              </div>
-            ` : state.exercises.map((ex, idx) => {
-              const pesoBadge = ex.weight ? ` • 🏋️ ${escapeHtml(ex.weight)} kg` : "";
-              return `
-                <div class="card list-item" onclick="openExercise('${ex.id}')">
-                  <div style="min-width:0;">
-                    <div class="item-title">${idx + 1}. ${escapeHtml(ex.name)}</div>
-                    <div class="item-sub">${escapeHtml(ex.sets)} serie × ${escapeHtml(ex.reps)} rip${pesoBadge} • Rec: ${escapeHtml(ex.rest)}</div>
+    // --- SCHERMATA 2: CARTELLE / FASI DI ALLENAMENTO ---
+    if (appState.view === "phases") {
+      const p = appState.profiles.find(x => x.id === appState.selectedProfileId) || appState.myProfile;
+      const isAdmin = appState.myProfile.role === "admin";
+      header.innerHTML = `
+        <div class="header-left">
+          ${isAdmin ? `<button class="btn btn-back" onclick="appState.view='home'; render();">‹ Clan</button>` : ""}
+          <div class="header-title">${escapeHtml(p.name)}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-smart" onclick="openSmartModal()">⚡ Smart</button>
+          <button class="btn btn-primary" onclick="openPhaseModal()">+ Fase</button>
+          ${!isAdmin ? `<button class="btn btn-secondary" onclick="logout()">Esci</button>` : ""}
+        </div>
+      `;
+
+      main.innerHTML = `
+        <div class="section-label">Fasi & Protocolli di Allenamento</div>
+        ${appState.phases.length === 0 ? `
+          <div class="steel-plate"><div class="steel-plate-inner empty-state">
+            Nessuna fase forgiata.<br><br>Tocca <strong>+ Fase</strong> o <strong>⚡ Smart</strong> per iniziare.
+          </div></div>
+        ` : `
+          <div class="stack-list">
+            ${appState.phases.map(ph => `
+              <div class="steel-plate" onclick="openPhase('${ph.id}')">
+                <div class="steel-plate-inner list-item">
+                  <div>
+                    <div class="item-title">${escapeHtml(ph.title)}</div>
+                    <div class="item-sub">Apri calendario settimanale ›</div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    ${ex.video_url ? `<span class="badge-video">🎥 Video</span>` : ""}
-                    <span style="color:var(--text-secondary);font-size:20px;">›</span>
+                  <button class="btn btn-danger" onclick="deletePhase(event, '${ph.id}')">Elimina</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      `;
+      return;
+    }
+
+    // --- SCHERMATA 3: CALENDARIO SETTIMANALE DELLA FASE ---
+    if (appState.view === "calendar") {
+      const p = appState.profiles.find(x => x.id === appState.selectedProfileId) || appState.myProfile;
+      const ph = appState.phases.find(x => x.id === appState.selectedPhaseId);
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="btn btn-back" onclick="openProfile('${p.id}')">‹ ${escapeHtml(p.name)}</button>
+          <div class="header-title">${escapeHtml(ph ? ph.title : "Fase")}</div>
+        </div>
+        <button class="btn btn-primary" onclick="openWorkoutModal('Lunedì')">+ Scheda</button>
+      `;
+
+      main.innerHTML = `
+        <div class="section-label">Piano Settimanale (Lunedì – Domenica)</div>
+        <div class="stack-list">
+          ${DAYS_ORDER.map(day => {
+            const dayWorkouts = appState.workouts.filter(w => w.day_of_week === day);
+            if (dayWorkouts.length === 0) {
+              return `
+                <div class="steel-plate" onclick="openWorkoutModal('${day}')">
+                  <div class="steel-plate-inner list-item" style="opacity:0.72;">
+                    <div>
+                      <span class="day-badge empty-day">${day}</span>
+                      <div class="item-sub">Riposo / Nessuna scheda — Tocca per assegnare</div>
+                    </div>
+                    <span style="color:var(--cyan-neon); font-weight:700;">+</span>
                   </div>
                 </div>
               `;
-            }).join("")}
-            <div style="margin-top:28px;text-align:center;">
-              <button class="btn btn-danger" onclick="deleteWorkout('${workout.id}')">Elimina questa scheda</button>
+            }
+            return dayWorkouts.map(w => `
+              <div class="steel-plate" onclick="openWorkout('${w.id}')">
+                <div class="steel-plate-inner list-item">
+                  <div>
+                    <span class="day-badge">${escapeHtml(day)}</span>
+                    <div class="item-title">${escapeHtml(w.title)}</div>
+                  </div>
+                  <button class="btn btn-danger" onclick="deleteWorkout(event, '${w.id}')">Elimina</button>
+                </div>
+              </div>
+            `).join("");
+          }).join("")}
+        </div>
+      `;
+      return;
+    }
+
+    // --- SCHERMATA 4: ELENCO ESERCIZI DELLA SCHEDA ---
+    if (appState.view === "exercises") {
+      const ph = appState.phases.find(x => x.id === appState.selectedPhaseId);
+      const w = appState.workouts.find(x => x.id === appState.selectedWorkoutId);
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="btn btn-back" onclick="openPhase('${ph.id}')">‹ Settimana</button>
+          <div class="header-title" id="headerTitle">${escapeHtml(w.title)}</div>
+        </div>
+        <button class="btn btn-primary" onclick="addExercise()">+ Esercizio</button>
+      `;
+
+      main.innerHTML = `
+        <div class="section-label">Parametri Scheda</div>
+        <div class="steel-plate">
+          <div class="steel-plate-inner field-group">
+            <div class="field-row">
+              <label>Titolo</label>
+              <input type="text" value="${escapeAttr(w.title)}" oninput="updateWorkoutField('title', this.value)" />
+            </div>
+            <div class="field-row">
+              <label>Giorno</label>
+              <input type="text" value="${escapeAttr(w.day_of_week)}" oninput="updateWorkoutField('day_of_week', this.value)" />
             </div>
           </div>
-        `;
-        return;
-      }
+        </div>
 
-      if (state.view === "exerciseDetail") {
-        const ex = getCurrentExercise();
-        if (!ex) { state.view = "workoutDetail"; return render(); }
-
-        const matched = findExerciseProfile(ex.name);
-        const showWeight = ex.uses_weight !== undefined ? ex.uses_weight : matched.usesWeight;
-
-        root.innerHTML = `
-          <header>
-            <div class="header-left">
-              <button class="btn btn-secondary btn-icon" onclick="backToWorkoutDetail()">← Scheda</button>
-              <h1>${escapeHtml(ex.name)}</h1>
-            </div>
-          </header>
-          <div class="container">
-            <div class="section-title">Guida Animata Esecuzione</div>
-            <div class="card anim-card">
-              ${getExerciseAnimationSVG(matched.animType)}
-              <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">
-                Esecuzione animata • Registra qui sotto il mini-video dimostrativo
-              </div>
-            </div>
-
-            <div class="section-title">Mini-Video Dimostrativo (Cloud)</div>
-            <div class="card">
-              <div class="video-box">
-                ${state.uploadingVideo
-                  ? `<div class="video-empty">⏳ Caricamento video sul cloud in corso...</div>`
-                  : ex.video_url
-                    ? `<video src="${escapeHtml(ex.video_url)}" controls playsinline webkit-playsinline preload="metadata"></video>`
-                    : `<div class="video-empty">🎥 Nessun video registrato.<br/>Registra o scegli un video dalla libreria Foto.</div>`
-                }
-              </div>
-              <input id="camera-input" class="hidden-input" type="file" accept="video/*" capture="environment" onchange="handleVideoFile(event)" />
-              <input id="library-input" class="hidden-input" type="file" accept="video/*" onchange="handleVideoFile(event)" />
-              <div class="btn-row">
-                <button class="btn btn-primary" onclick="document.getElementById('camera-input').click()">📹 Registra Video</button>
-                <button class="btn btn-secondary" onclick="document.getElementById('library-input').click()">🖼️ Scegli da Foto</button>
-                ${ex.video_url ? `<button class="btn btn-danger" onclick="removeExerciseVideo()">🗑️ Rimuovi Video</button>` : ""}
-              </div>
-            </div>
-
-            <div class="section-title">Timer Recupero</div>
-            <div class="card">
-              <div class="timer-box">
-                <div class="timer-display" id="timer-display">${formatSeconds(state.timerSeconds)}</div>
-                <div style="display:flex;gap:8px;">
-                  <button class="btn btn-primary" onclick="toggleTimer()">${state.timerRunning ? "Pausa" : "Avvia"}</button>
-                  <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="section-title">Parametri Esercizio</div>
-            <div class="card">
-              <div style="margin-bottom:12px;">
-                <label class="field-label">Nome esercizio</label>
-                <input type="text" value="${escapeHtml(ex.name)}" oninput="updateExerciseField('name', this.value)" />
-              </div>
-              <div class="form-grid">
-                <div>
-                  <label class="field-label">Serie</label>
-                  <input type="text" value="${escapeHtml(ex.sets)}" oninput="updateExerciseField('sets', this.value)" />
-                </div>
-                <div>
-                  <label class="field-label">Ripetizioni / Tempo</label>
-                  <input type="text" value="${escapeHtml(ex.reps)}" oninput="updateExerciseField('reps', this.value)" />
-                </div>
-                ${showWeight ? `
-                  <div>
-                    <label class="field-label">Peso / Carico</label>
-                    <div class="weight-input-box">
-                      <input type="number" inputmode="decimal" step="0.5" placeholder="0" value="${escapeHtml(ex.weight || "")}" oninput="updateExerciseField('weight', this.value)" />
-                      <span class="weight-unit">kg</span>
+        <div class="section-label">Esercizi Forgiati (${appState.exercises.length})</div>
+        ${appState.exercises.length === 0 ? `
+          <div class="steel-plate"><div class="steel-plate-inner empty-state">
+            Nessun esercizio inserito. Tocca <strong>+ Esercizio</strong>.
+          </div></div>
+        ` : `
+          <div class="stack-list">
+            ${appState.exercises.map((ex, idx) => `
+              <div class="steel-plate" onclick="openExercise('${ex.id}')">
+                <div class="steel-plate-inner list-item">
+                  <div style="flex:1; min-width:0;">
+                    <div class="item-title">
+                      ${escapeHtml(ex.name)}
+                      ${ex.video_url ? '<span class="pill">VIDEO</span>' : ''}
+                    </div>
+                    <div class="item-sub">
+                      ${escapeHtml(ex.sets)} SERIE × ${escapeHtml(ex.reps)} RIP
+                      ${ex.weight ? ` • <span style="color:var(--cyan-neon)">${escapeHtml(ex.weight)} KG</span>` : ''}
+                      • REC: ${escapeHtml(ex.rest)}
                     </div>
                   </div>
-                ` : `
-                  <div>
-                    <label class="field-label">Carico</label>
-                    <button type="button" class="btn btn-secondary" style="width:100%; padding:12px;" onclick="enableWeightForExercise()">Corpo libero (+ kg)</button>
+                  <div class="order-btns">
+                    <button onclick="moveExercise(event, ${idx}, -1)">↑</button>
+                    <button onclick="moveExercise(event, ${idx}, 1)">↓</button>
+                    <button style="color:var(--danger-red)" onclick="deleteExercise(event, '${ex.id}')">✕</button>
                   </div>
-                `}
-                <div>
-                  <label class="field-label">Recupero</label>
-                  <input type="text" value="${escapeHtml(ex.rest)}" oninput="updateExerciseField('rest', this.value)" />
                 </div>
               </div>
-              <div>
-                <label class="field-label">Note e consigli di esecuzione</label>
-                <textarea placeholder="Postura, respirazione o dettagli..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
-              </div>
-            </div>
-            <div style="margin-top:24px;text-align:center;">
-              <button class="btn btn-danger" onclick="deleteExercise('${ex.id}')">Elimina questo esercizio</button>
-            </div>
+            `).join("")}
           </div>
-        `;
-      }
+        `}
+      `;
+      return;
     }
 
-    function renderModal() {
-      if (!state.modal) return "";
+    // --- SCHERMATA 5: DETTAGLIO ESERCIZIO, VIDEO CLOUD & TIMER ---
+    if (appState.view === "exerciseDetail") {
+      const w = appState.workouts.find(x => x.id === appState.selectedWorkoutId);
+      const ex = appState.exercises.find(x => x.id === appState.selectedExerciseId);
+      header.innerHTML = `
+        <div class="header-left">
+          <button class="btn btn-back" onclick="openWorkout('${w.id}')">‹ Scheda</button>
+          <div class="header-title" id="headerTitle">${escapeHtml(ex.name)}</div>
+        </div>
+      `;
 
-      if (state.modal === "newPhase") {
-        return `
-          <div class="modal-backdrop" onclick="closeModal()">
-            <div class="modal" onclick="event.stopPropagation()">
-              <h2 style="margin-top:0;">Nuova Fase / Cartella</h2>
-              <label class="field-label">Nome della fase</label>
-              <input id="modal-phase-title" type="text" placeholder="Es. Forza, Bodybuilding, Strongman..." autofocus />
-              <div class="btn-row" style="margin-top:18px;">
-                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
-                <button class="btn btn-primary" onclick="createPhase()">Crea Fase</button>
+      main.innerHTML = `
+        <div class="section-label">Video Dimostrativo Reale</div>
+        <div class="steel-plate">
+          <div class="steel-plate-inner video-box">
+            ${ex.video_url ? `
+              <video src="${escapeAttr(ex.video_url)}" controls playsinline></video>
+            ` : `
+              <div class="video-placeholder">
+                <div style="font-size:28px; color:var(--cyan-neon); margin-bottom:6px;">🎥</div>
+                <div id="videoStatus">Nessun video registrato per questo esercizio</div>
               </div>
+            `}
+            <div class="btn-row">
+              <label class="btn btn-primary" style="cursor:pointer;">
+                Registra Video
+                <input type="file" accept="video/*" capture="environment" style="display:none" onchange="handleVideoUpload(this)" />
+              </label>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                Scegli da Foto
+                <input type="file" accept="video/*" style="display:none" onchange="handleVideoUpload(this)" />
+              </label>
+            </div>
+            ${ex.video_url ? `
+              <button class="btn btn-danger" style="width:100%; margin-top:12px;" onclick="removeCurrentVideo()">Rimuovi Video</button>
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="section-label">Cronometro Recupero</div>
+        <div class="steel-plate">
+          <div class="steel-plate-inner timer-box">
+            <div>
+              <div style="font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--steel-text);">Tempo Restante</div>
+              <div class="timer-display" id="timerDisplay">${timerRemaining}S</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn btn-primary" id="timerBtn" onclick="toggleTimer()">AVVIA</button>
+              <button class="btn btn-secondary" onclick="resetTimer()">RESET</button>
             </div>
           </div>
-        `;
-      }
+        </div>
 
-      if (state.modal === "newWorkout") {
-        return `
-          <div class="modal-backdrop" onclick="closeModal()">
-            <div class="modal" onclick="event.stopPropagation()">
-              <h2 style="margin-top:0;">Nuova Scheda Settimanale</h2>
-              <div style="margin-bottom:12px;">
-                <label class="field-label">Giorno della settimana</label>
-                <select id="modal-workout-day">
-                  ${DAYS_OF_WEEK.map((d) => `<option value="${d}">${d}</option>`).join("")}
-                </select>
-              </div>
-              <div style="margin-bottom:18px;">
-                <label class="field-label">Titolo scheda</label>
-                <input id="modal-workout-title" type="text" placeholder="Es. Upper Body / Spinta" autofocus />
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
-                <button class="btn btn-primary" onclick="createWorkout()">Crea</button>
+        <div class="section-label">Specifiche Tecniche Esercizio</div>
+        <div class="steel-plate">
+          <div class="steel-plate-inner field-group">
+            <div class="field-row">
+              <label>Nome Esercizio</label>
+              <input type="text" value="${escapeAttr(ex.name)}" oninput="updateExerciseField('name', this.value)" />
+            </div>
+            <div class="field-row">
+              <label>Serie</label>
+              <input type="text" value="${escapeAttr(ex.sets)}" oninput="updateExerciseField('sets', this.value)" />
+            </div>
+            <div class="field-row">
+              <label>Ripetizioni</label>
+              <input type="text" value="${escapeAttr(ex.reps)}" oninput="updateExerciseField('reps', this.value)" />
+            </div>
+            <div class="field-row">
+              <label>Peso / Carico</label>
+              <div style="display:flex; align-items:center; justify-content:flex-end; flex:1;">
+                <input type="number" inputmode="decimal" step="0.5" placeholder="0" value="${escapeAttr(ex.weight || "")}" oninput="updateExerciseField('weight', this.value)" />
+                <span class="kg-unit">KG</span>
               </div>
             </div>
-          </div>
-        `;
-      }
-
-      if (state.modal === "smartGenerator") {
-        const targetList = isAdmin() ? state.profiles : [state.myProfile];
-        const defaultId = state.profileId || (state.myProfile && state.myProfile.id);
-
-        return `
-          <div class="modal-backdrop" onclick="closeModal()">
-            <div class="modal" onclick="event.stopPropagation()">
-              <h2 style="margin-top:0;">⚡️ Smart Coach Cloud</h2>
-              <p style="font-size:14px; color:var(--text-secondary); margin-bottom:14px;">Incolla gli esercizi: crea in automatico fase, giorno, serie, kg e recuperi.</p>
-
-              ${isAdmin() ? `
-                <label class="field-label">Assegna a</label>
-                <select id="smart-profile" style="margin-bottom:12px;">
-                  ${targetList.map((p) => `<option value="${p.id}" ${p.id === defaultId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}
-                </select>
-              ` : ""}
-
-              <div class="form-grid">
-                <div>
-                  <label class="field-label">Cartella / Fase</label>
-                  <input id="smart-phase" type="text" placeholder="Es. Forza" value="Forza" />
-                </div>
-                <div>
-                  <label class="field-label">Giorno</label>
-                  <select id="smart-day">
-                    ${DAYS_OF_WEEK.map((d) => `<option value="${d}">${d}</option>`).join("")}
-                  </select>
-                </div>
-              </div>
-
-              <label class="field-label">Titolo Scheda</label>
-              <input id="smart-title" type="text" placeholder="Es. Scheda Spinta A" style="margin-bottom:12px;" />
-
-              <label class="field-label">Esercizi (divisi da virgola o a capo)</label>
-              <textarea id="smart-text" placeholder="Panca 4x10 50kg rec 90, Squat 4x8 70kg, Plank 3x60..."></textarea>
-
-              <div class="btn-row" style="margin-top:18px;">
-                <button class="btn btn-secondary" onclick="closeModal()">Annulla</button>
-                <button class="btn btn-primary" onclick="generateSmartWorkout()">Genera Magia ✨</button>
-              </div>
+            <div class="field-row">
+              <label>Recupero</label>
+              <input type="text" value="${escapeAttr(ex.rest)}" oninput="updateExerciseField('rest', this.value)" />
             </div>
           </div>
-        `;
-      }
+        </div>
 
-      return "";
+        <div class="section-label">Note & Esecuzione</div>
+        <div class="steel-plate">
+          <div class="steel-plate-inner field-group">
+            <textarea placeholder="Inserisci indicazioni tecniche..." oninput="updateExerciseField('notes', this.value)">${escapeHtml(ex.notes)}</textarea>
+          </div>
+        </div>
+      `;
     }
+  }
 
-    bootstrapSession();
-  </script>
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+  function escapeAttr(str) { return escapeHtml(str); }
+
+  initApp();
+</script>
 </body>
 </html>
