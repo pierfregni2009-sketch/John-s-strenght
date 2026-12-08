@@ -481,32 +481,39 @@
   <div id="app"></div>
 
   <script>
-    // Configurazione Cloud Supabase
     const SUPABASE_URL = "https://eaaikkyepvruddkfnbsp.supabase.co";
     const SUPABASE_KEY = "sb_publishable_LRgRC3HxBDQ6Kql8Z4eoyg_COg0y3_e";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.error("Errore init Supabase:", e);
+    }
 
-    // Icona Schermata Home iOS/iPadOS
     (function generateAppIcon() {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext("2d");
-      const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, "#007aff");
-      grad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(156, 240, 200, 32);
-      ctx.beginPath();
-      ctx.roundRect(118, 175, 38, 162, 12);
-      ctx.roundRect(80, 202, 30, 108, 10);
-      ctx.roundRect(356, 175, 38, 162, 12);
-      ctx.roundRect(402, 202, 30, 108, 10);
-      ctx.fill();
-      const link = document.getElementById("apple-touch-icon");
-      if (link) link.href = canvas.toDataURL("image/png");
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, "#007aff");
+        grad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(156, 240, 200, 32);
+        ctx.beginPath();
+        ctx.roundRect(118, 175, 38, 162, 12);
+        ctx.roundRect(80, 202, 30, 108, 10);
+        ctx.roundRect(356, 175, 38, 162, 12);
+        ctx.roundRect(402, 202, 30, 108, 10);
+        ctx.fill();
+        const link = document.getElementById("apple-touch-icon");
+        if (link) link.href = canvas.toDataURL("image/png");
+      } catch (e) {}
     })();
 
     const EXERCISE_DB = [
@@ -561,7 +568,7 @@
       phases: [],
       workouts: [],
       exercises: [],
-      view: "profiles", // profiles | phases | workouts | workoutDetail | exerciseDetail
+      view: "profiles",
       profileId: null,
       phaseId: null,
       workoutId: null,
@@ -645,46 +652,85 @@
       return state.exercises.find((e) => e.id === state.exerciseId);
     }
 
-    // --- Caricamento Dati da Supabase ---
+    function withTimeout(promise, ms = 5000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout connessione")), ms))
+      ]);
+    }
+
+    // --- Caricamento Dati da Supabase con protezione anti-blocco ---
     async function bootstrapSession() {
       state.loading = true;
       render();
 
-      const { data: { session } } = await sb.auth.getSession();
-      state.session = session;
+      try {
+        if (!sb) {
+          throw new Error("Libreria Supabase non caricata. Controlla la connessione Internet e ricarica.");
+        }
 
-      if (!session) {
+        const res = await withTimeout(sb.auth.getSession(), 5000);
+        const session = res?.data?.session || null;
+        state.session = session;
+
+        if (!session) {
+          state.loading = false;
+          render();
+          return;
+        }
+
+        let { data: profilesData, error: profErr } = await withTimeout(
+          sb.from("profiles").select("*").order("created_at", { ascending: true }),
+          5000
+        );
+
+        if (profErr) {
+          state.authError = "Errore lettura profili: " + profErr.message;
+        }
+
+        state.profiles = profilesData || [];
+        state.myProfile = state.profiles.find((p) => p.user_id === session.user.id) || state.profiles[0] || null;
+
+        // Se l'utente si era registrato prima della creazione delle tabelle, crea ora il suo profilo
+        if (!state.myProfile) {
+          const fallbackName = (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split("@")[0];
+          const { data: createdProf } = await sb
+            .from("profiles")
+            .insert({
+              user_id: session.user.id,
+              email: session.user.email,
+              name: fallbackName,
+              color: "#007aff",
+              role: "user"
+            })
+            .select()
+            .single();
+
+          if (createdProf) {
+            state.profiles = [createdProf];
+            state.myProfile = createdProf;
+          }
+        }
+
+        if (state.myProfile) {
+          if (isAdmin()) {
+            state.view = "profiles";
+          } else {
+            state.profileId = state.myProfile.id;
+            await loadPhases(state.myProfile.id);
+            state.view = "phases";
+          }
+        }
+      } catch (err) {
+        console.error("Bootstrap fallback:", err);
+        state.session = null;
+        if (err && err.message && !err.message.includes("Timeout")) {
+          state.authError = err.message;
+        }
+      } finally {
         state.loading = false;
         render();
-        return;
       }
-
-      // Legge i profili consentiti dalle regole RLS
-      const { data: profilesData } = await sb
-        .from("profiles")
-        .select("*")
-        .order("created_at", { ascending: true });
-
-      state.profiles = profilesData || [];
-      state.myProfile = state.profiles.find((p) => p.user_id === session.user.id) || state.profiles[0] || null;
-
-      if (!state.myProfile) {
-        state.loading = false;
-        render();
-        return;
-      }
-
-      if (isAdmin()) {
-        state.view = "profiles";
-      } else {
-        // Utente standard: salta la lista famiglia e va direttamente al proprio profilo
-        state.profileId = state.myProfile.id;
-        await loadPhases(state.myProfile.id);
-        state.view = "phases";
-      }
-
-      state.loading = false;
-      render();
     }
 
     async function loadPhases(profileId) {
@@ -719,6 +765,12 @@
     async function handleAuthSubmit(e) {
       e.preventDefault();
       state.authError = "";
+      if (!sb) {
+        state.authError = "Connessione al database non disponibile. Ricarica la pagina.";
+        render();
+        return;
+      }
+
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
 
@@ -755,7 +807,7 @@
 
     async function handleLogout() {
       stopTimer();
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut();
       state.session = null;
       state.myProfile = null;
       state.profiles = [];
@@ -1003,7 +1055,7 @@
       render();
     }
 
-    // --- Smart Coach (Genera Fase + Scheda sul Cloud) ---
+    // --- Smart Coach ---
     async function generateSmartWorkout() {
       const targetProfileId = document.getElementById("smart-profile")?.value || state.profileId;
       const phaseTitle = (document.getElementById("smart-phase")?.value || "").trim() || "Schede Smart";
@@ -1016,7 +1068,6 @@
         return;
       }
 
-      // Cerca se esiste già una fase con quel nome, altrimenti la crea
       let { data: existingPhases } = await sb
         .from("phases")
         .select("*")
@@ -1117,7 +1168,6 @@
         return;
       }
 
-      // Schermata Login / Registrazione
       if (!state.session) {
         root.innerHTML = `
           <div class="auth-wrapper">
@@ -1163,7 +1213,20 @@
         return;
       }
 
-      // Vista 1: Lista Famiglia (visibile SOLO all'Admin)
+      if (!state.myProfile) {
+        root.innerHTML = `
+          <div class="empty-state" style="margin-top:60px;">
+            <p style="font-size:18px;font-weight:700;">Profilo non ancora pronto</p>
+            <p>${escapeHtml(state.authError || "Tocca Riprova oppure esci e registrati di nuovo.")}</p>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+              <button class="btn btn-primary" onclick="bootstrapSession()">Riprova</button>
+              <button class="btn btn-danger" onclick="handleLogout()">Esci</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       if (state.view === "profiles" && isAdmin()) {
         root.innerHTML = `
           <header>
@@ -1193,7 +1256,6 @@
         return;
       }
 
-      // Vista 2: Cartelle / Fasi del Profilo
       if (state.view === "phases") {
         const profile = getCurrentProfile();
         if (!profile) return;
@@ -1232,7 +1294,6 @@
         return;
       }
 
-      // Vista 3: Schede Settimanali dentro una Fase
       if (state.view === "workouts") {
         const phase = getCurrentPhase();
         if (!phase) { state.view = "phases"; return render(); }
@@ -1270,7 +1331,6 @@
         return;
       }
 
-      // Vista 4: Dettaglio Scheda ed Esercizi
       if (state.view === "workoutDetail") {
         const phase = getCurrentPhase();
         const workout = getCurrentWorkout();
@@ -1329,7 +1389,6 @@
         return;
       }
 
-      // Vista 5: Dettaglio Esercizio
       if (state.view === "exerciseDetail") {
         const ex = getCurrentExercise();
         if (!ex) { state.view = "workoutDetail"; return render(); }
